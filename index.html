@@ -27,7 +27,7 @@ a{color:var(--accent)}
 a:hover{color:var(--navy)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto}
+.wrap{width:100%;max-width:1180px;margin:0 auto}
 .num{font-variant-numeric:tabular-nums}
 /* header and footer */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--ink-line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
@@ -196,6 +196,55 @@ tbody tr:hover{background:var(--surface2)}
 .doc th{background:none;cursor:default;color:var(--muted)}
 .doc .qs li{margin-bottom:7px}
 .empty{color:var(--muted);font-style:italic}
+/* flyer style: teal banner, dotted dividers, light teal numerals, rounded call-out boxes */
+.paper,.doc{--pp:clamp(20px,4vw,48px)}
+.paper{overflow:hidden}
+.banner{position:relative;background:#4EA5C0;color:#fff;margin:calc(-1*var(--pp)) calc(-1*var(--pp)) 26px;padding:var(--pp);overflow:hidden}
+.banner::after,.ig-head::after{content:"";position:absolute;right:0;top:0;bottom:0;width:38%;background-image:radial-gradient(rgba(255,255,255,.38) 1.6px,transparent 1.9px);background-size:10px 10px;-webkit-mask-image:linear-gradient(to left,#000,transparent);mask-image:linear-gradient(to left,#000,transparent);pointer-events:none}
+.banner>*{position:relative;z-index:1}
+.bn-eyebrow{font:500 13px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:#fff;opacity:.92}
+.banner h2{font-size:clamp(42px,7vw,72px);line-height:1;color:#fff;margin:6px 0 14px;font-weight:300}
+.banner p{margin:0;max-width:58ch;font-size:18px;line-height:1.45;color:#fff;font-weight:500}
+.ig-head{background:#4EA5C0;color:#fff;position:relative;overflow:hidden}
+.ig-head>*{position:relative;z-index:1}
+.ig-head .eyebrow{color:#fff}
+.ig-head p{color:#fff;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 30px;border:0;margin:0 0 28px}
+.kpi{border:0;border-bottom:2px dotted #BFCBD0;padding:12px 0}
+.kpi b{color:#4EA5C0;font-weight:300;font-size:38px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 30px;border:0}
+.stat{border:0;border-bottom:2px dotted #BFCBD0;padding:14px 0}
+.stat b{color:#4EA5C0}
+.cols>div+div{border-left:2px dotted #BFCBD0;padding-left:28px}
+@media (max-width:720px){.cols>div+div{border-left:0;padding-left:0}}
+.paper h3{font:700 18px/1.3 var(--f-body);text-transform:none;letter-spacing:0;color:#3989A2;margin:0 0 6px}
+.paper h3:nth-of-type(2){color:#C5A02D}
+.paper h3:nth-of-type(3){color:#DA5932}
+.paper h3:nth-of-type(4){color:#7F9741}
+.paper .cols p{margin:0 0 16px}
+.callbox{background:rgba(78,165,192,.14);border-radius:14px;padding:16px 20px;margin:0 0 18px;color:var(--fg)}
+.callbox h3,.paper .callbox h3{color:#3989A2;margin:0 0 6px}
+.callbox .pin{display:block;margin-bottom:6px}
+.poll{display:grid;gap:12px}
+.poll div{display:flex;gap:16px;align-items:baseline}
+.poll b{font:300 36px/1 var(--f-body);color:#4EA5C0;min-width:88px}
+.poll span{font-size:14.5px;line-height:1.45}
+.lockup{display:flex;justify-content:flex-end;align-items:baseline;gap:9px;margin-top:28px;font:400 20px var(--f-body);flex-wrap:wrap}
+.lockup .l1{color:#4EA5C0}
+.lockup i{width:1px;height:20px;background:var(--fg);align-self:center}
+.lockup .l2{color:#B0B0B0}
+.lockup .l3{color:#2F4A2B;font-family:Georgia,'Times New Roman',serif;margin-left:-3px}
+:root[data-theme="dark"] .lockup .l3{color:#9BB655}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lockup .l3{color:#9BB655}}
+.contact{display:flex;flex-wrap:wrap;gap:8px 44px;margin-top:26px;padding-top:18px;border-top:2px dotted #BFCBD0}
+.contact h3,.paper .contact h3,.doc .contact h2{flex-basis:100%;font:700 22px var(--f-body);color:var(--fg);margin:0 0 6px}
+.contact div{display:flex;flex-direction:column;font-size:14px;line-height:1.5}
+.contact b{font-weight:700;font-size:16px}
+.contact em{font-style:italic}
+.doc .callbox{margin-top:12px}
+.doc blockquote{margin:12px 0 16px;padding:0 0 0 18px;border-left:3px solid #DA5932;font-weight:500;max-width:62ch}
+.doc blockquote cite{display:block;font-style:normal;font-weight:700;margin-top:6px;font-size:13px}
+.ig-sec ul{margin:0 0 12px;padding-left:18px}
 </style>
 
 <div class="top"><div class="wrap">
@@ -222,6 +271,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const N=x=>x==null||isNaN(x)?'n/a':Math.round(x).toLocaleString('en-US');
 const C=x=>{if(x==null||isNaN(x))return 'n/a';const a=Math.abs(x);return a>=1e6?(x/1e6).toFixed(a>=1e7?0:1).replace(/\.0$/,'')+'M':a>=1e3?(x/1e3).toFixed(a>=1e4?0:1).replace(/\.0$/,'')+'K':String(Math.round(x))};
+const Cm=x=>(x/1e6).toFixed(1)+'M';
 const USD=x=>{if(x==null||isNaN(x))return 'n/a';const a=Math.abs(x);return '$'+(a>=1e9?(x/1e9).toFixed(2).replace(/0$/,'').replace(/\.0$/,'')+'B':a>=1e6?(x/1e6).toFixed(a>=1e7?0:1).replace(/\.0$/,'')+'M':a>=1e3?Math.round(x/1e3)+'K':Math.round(x))};
 const USDf=x=>x==null||isNaN(x)?'n/a':'$'+Math.round(x).toLocaleString('en-US');
 const P=(x,d)=>{if(x==null||isNaN(x))return 'n/a';const v=x*100;if(v===0)return '0%';if(v>=99.5)return '100%';if(v<0.1)return '<0.1%';return v.toFixed(d!=null?d:(v<10?1:0))+'%'};
@@ -257,6 +307,7 @@ const STRAT_SHORT={defense:{1:'Defend',2:'Defend',3:'Defend'},advance:{key:'Adva
 const SK=['defense','advance','home','fstc'];
 const tags=s=>SK.filter(k=>s.strat&&s.strat[k]).map(k=>({k,t:STRAT_LABELS[k][s.strat[k]],sh:STRAT_SHORT[k][s.strat[k]]}));
 const tagChips=s=>tags(s).map(t=>`<span class="chip tag-${t.k}">${esc(t.t)}</span>`).join(' ')||'<span class="note">No 2027 strategy focus listed.</span>';
+const hasStrat=s=>tags(s).length>0||!!s.elect;
 const stratRank=s=>{const t=s.strat||{};if(t.defense)return 1;if(t.advance)return 2;if(t.fstc||t.home)return 3;return 4};
 const stratShort=s=>{const a=[...new Set(tags(s).map(t=>t.sh))];return a.length?a.join(' · '):'None'};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -291,6 +342,24 @@ const taxcOf=s=>{const t=TAXC[s.abbr];return t?{prog:t[0],admin:t[1],app:t[2],ne
 const taxcTable=s=>{const t=taxcOf(s);return t?`<table class="mini"><tbody><tr><th>Program</th><td>${esc(t.prog)}</td></tr><tr><th>Administrator</th><td>${esc(t.admin)}</td></tr><tr><th>Application</th><td>${esc(t.app)}</td></tr><tr><th>Key dates / next check</th><td>${esc(t.next)}</td></tr><tr><th>What to watch</th><td>${esc(t.watch)}</td></tr><tr><th>Source</th><td><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.src)}</a></td></tr></tbody></table>`:''};
 const psTxt=s=>s.ps?`${N(s.ps.schools)} private schools enrolling about ${N(s.ps.students)} students. Cities with the most private schools: ${s.ps.top.map(c=>c[0]+' ('+c[1]+')').join(', ')}.`:'';
 const psBars=s=>{if(!s.ps)return '';const mx=Math.max(...s.ps.top.map(c=>c[1]),1);return `<div class="hbars">${s.ps.top.map(c=>`<div class="hb"><span>${esc(c[0])}</span><div class="track"><i style="width:${c[1]/mx*100}%"></i></div><b class="num">${N(c[1])}</b></div>`).join('')}</div>`};
+/* branded blocks */
+const PIN='<svg class="pin" viewBox="0 0 24 32" width="16" height="22" aria-hidden="true"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 32 12 32s12-12 12-20.3C24 5.2 18.6 0 12 0zm0 16.5a4.8 4.8 0 110-9.6 4.8 4.8 0 010 9.6z" fill="#4EA5C0"/></svg>';
+const LOCKUP='<div class="lockup"><span class="l1">yes. every kid.</span><i></i><span class="l2">yes. every kid.</span><span class="l3">foundation.</span></div>';
+const CONTACT='<div class="contact"><h3>Contact us</h3><div><b>Craig Hulse</b><em>Executive Director</em><span>chulse@yeseverykid.com</span><span>913.216.5957</span></div><div><b>Meaghan O\u2019Brien</b><em>Government Affairs Director</em><span>mobrien@yeseverykid.com</span><span>227.284.3147</span></div></div>';
+const banner=(s,sub,tag)=>`<div class="banner"><div class="bn-eyebrow">${esc(tag||'school choice in')}</div><h2>${esc(s.name)}</h2><p>${esc(sub)}</p></div>`;
+const POLL=[['63%','of Americans support ESAs; only 21% oppose, a 3:1 margin.'],['74%','of K-12 parents support ESAs.'],['71%','of ESA supporters believe ESAs should be universal; 20% say they should be limited to low-income families.'],['58%','of Americans believe more flexibility in K-12 education would improve education overall, including 63% of K-12 parents.'],['58%','of Americans, including 66% of K-12 parents, support education tax credits. 53% say tax credits would improve the nation\u2019s education system; 15% say they would weaken it.']];
+const POLL_PARTY='Education freedom support is not limited by political association: Republicans 68%, Democrats 55%, Independents 50%.';
+const POLL_SRC='National polling: yes. every kid. foundation. research, yeseverykidfoundation.org/insights';
+const pollList=(n)=>`<div class="poll">${POLL.slice(0,n).map(p=>`<div><b>${p[0]}</b><span>${esc(p[1])}</span></div>`).join('')}</div>`;
+/* state-specific developments (from team-supplied releases) */
+const UPD={
+ AZ:[{t:'Arizona Supreme Court blocks Proposition 212',
+  p:'The Arizona Supreme Court disqualified nearly 70,000 signatures, citing duplicate signatures, circulators with criminal histories and failures to comply with state law. The ruling all but guarantees Proposition 212 will not appear on the November ballot. The union-backed measure would have caused tens of thousands of students to lose access to the Empowerment Scholarship Account program.',
+  b:['This is the second ballot proposal this year aimed at curtailing or limiting the ESA program that has failed to qualify.','It is the second time Save Our Schools Arizona and its allies have failed to collect enough valid signatures to put an ESA-related measure on the ballot.','ESAs serve more than 103,000 Arizona students, are available to all families statewide, and deliver more than $100 million in cost savings to Arizona taxpayers.'],
+  more:'Empowerment Scholarship Accounts let families direct their child\u2019s public education dollars toward private school tuition, homeschooling curriculum, tutoring, educational supplies, online learning and other approved expenses.',
+  q:['\u201cToday\u2019s ruling is a significant win for Arizona families and education freedom as a whole. The Arizona Supreme Court made clear that even millions of dollars in outside spending cannot overcome fundamental legal requirements.\u201d','Alexandria Tapia, director of government affairs, yes. every kid.'],
+  src:'yes. every kid. press release'}]};
+const updOf=s=>UPD[s.abbr]||[];
 const leadsTxt=s=>s.leads?`GA director: ${s.leads.ga.join(', ')} · Policy director: ${s.leads.policy.join(', ')}`:'';
 const leadsHTML=(s,cls)=>s.leads?`<div class="${cls||'leads'}">${esc(leadsTxt(s))}</div>`:'';
 const calItems=s=>{const x=s.sess||{};return [['Convenes',x.start],['Adjourns',x.end],['Prefiling begins',x.prefile],['House bill deadline',x.house],['Senate bill deadline',x.senate],['Crossover',x.cross]].filter(r=>r[1])};
@@ -352,32 +421,34 @@ function onePager(s){
     [C(s.part),'students using choice'],[P(d.share),'of K-12 students participate'],[P(d.statute,0),'eligible by statute'],[P(d.trueAcc),'served at full cap capacity'],[USD(s.cost),'choice spending'],[P(d.budgetPct),'share of K-12 budget']
   ]:[[C(s.total),'K-12 students (public, private, home)'],[C(d.noChoice),'students without a choice option'],['0%','eligible by statute'],[s.ftcs,'federal tax credit scholarship status']];
   return `<article class="paper" id="doc-op">
-  <div class="op-top"><span>School choice one-pager</span><span>${esc(s.name)} · ${esc(d.cat.short)}</span></div>
-  <h2 class="big">${esc(headline(s))}</h2>
+  ${banner(s,headline(s))}
   <p class="lede">${lede(s)}</p>
   <div class="kpis">${kp.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><small>${esc(k[1])}</small></div>`).join('')}</div>
   <div class="cols">
    <div>
     <h3>Where ${esc(s.name)} stands</h3>
     <ul>${takeaways(s).map(t=>`<li>${t}</li>`).join('')}</ul>
-    <h3>Private schools</h3><p style="margin:0 0 14px">${esc(psTxt(s))}</p>
+    <h3>Private schools</h3><p>${esc(psTxt(s))}</p>
    </div>
    <div>
     <h3>Federal tax credit scholarship</h3>
-    <p style="margin:0 0 14px">${esc(ftcsLine(s))}</p>
-    <h3>Next step</h3>
-    <p style="margin:0 0 14px">${esc(s.needs?s.needs.replace(/^✓\s*/,''):'n/a')}.</p>
+    <p>${esc(ftcsLine(s))}</p>
+    <div class="callbox">${PIN}<h3>Room for improvement</h3><p style="margin:0">${esc(s.needs?s.needs.replace(/^\u2713\s*/,''):'n/a')}.</p></div>
    </div>
   </div>
   <div class="cols">
-   <div><h3>2027 Strategy</h3><div class="tagrow">${tagChips(s)}</div><p style="margin:0 0 14px">${esc(s.elect||'No state-specific note in the election review.')}</p></div>
-   <div><h3>2027 session</h3><p style="margin:0 0 8px">${esc(sessionLine(s))}</p>${s.sess&&s.sess.prefile?`<p style="margin:0 0 8px">Prefiling ${/\/26$/.test(s.sess.prefile)&&dayDiff(s.sess.prefile)<0?'opened':'opens'} ${esc(fd(s.sess.prefile))}.</p>`:''}<h3 style="margin-top:12px">Open enrollment</h3><p style="margin:0">${esc(oeLine(s))}</p></div>
+   ${hasStrat(s)?`<div><h3>2027 Strategy</h3>${tags(s).length?`<div class="tagrow">${tagChips(s)}</div>`:''}${s.elect?`<p>${esc(s.elect)}</p>`:''}</div>`:''}
+   <div><h3>2027 session</h3><p>${esc(sessionLine(s))}</p>${s.sess&&s.sess.prefile?`<p>Prefiling ${/\/26$/.test(s.sess.prefile)&&dayDiff(s.sess.prefile)<0?'opened':'opens'} ${esc(fd(s.sess.prefile))}.</p>`:''}<h3>Open enrollment</h3><p style="margin:0">${esc(oeLine(s))}</p></div>
   </div>
   ${milesOf(s).length?`<h3 style="margin-top:14px">Program application and renewal dates</h3>${milesTable(s)}`:''}
   ${taxcOf(s)?`<h3 style="margin-top:14px">Tax credit administration</h3>${taxcTable(s)}`:''}
   ${s.programs.length?`<h3 style="margin-top:14px">Programs</h3><table class="mini">${PROG_HEAD}<tbody>${progRows(s)}</tbody></table>`:''}
-  <div class="foot">Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}; ${SRC5}. Enrollment: public (Fall 2024), private (NCES, 2021), home school (2026). Program data year: ${esc(s.srcYear||'n/a')}. Estimates; the election review is a draft. Verify before external use.${s.leads?'<br>'+esc(leadsTxt(s)):''}</div>
- </article>`;
+  ${updOf(s).map(u=>`<div class="callbox">${PIN}<h3>Recent development</h3><p style="margin:0 0 8px"><b>${esc(u.t)}</b></p><p style="margin:0 0 8px">${esc(u.p)}</p><ul style="margin:0 0 8px">${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note" style="margin:0">Source: ${esc(u.src)}.</p></div>`).join('')}
+  <div class="callbox">${PIN}<h3>What families say</h3>${pollList(3)}<p class="note" style="margin:8px 0 0">${esc(POLL_SRC)}</p></div>
+  ${CONTACT}
+  ${LOCKUP}
+  <div class="foot">Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}; ${SRC5}. Enrollment: public (Fall 2024), private (NCES, 2021), home school (2026). Program data year: ${esc(s.srcYear||'n/a')}. Figures are estimates.${s.leads?'<br>'+esc(leadsTxt(s)):''}</div>
+  </article>`;
 }
 
 /* ---------- SLIDES ---------- */
@@ -392,9 +463,11 @@ function slides(s){
    ${bar('Participating',d.share,P(d.share),1)}${bar('Eligible by statute',d.statute,P(d.statute,0))}${bar('Served at full cap capacity',d.trueAcc,P(d.trueAcc))}
    <p class="sub" style="margin-top:.6cqw">${esc(s.limiting?`Limiting factor: ${s.limiting}${s.cap?' ('+USD(s.cap)+' cap)':''}.`:'No limiting factor recorded.')} ${esc(s.scope?`Scope: ${s.scope}.`:'')}</p></div>`);
   if(d.hasProg) pg.push(`<div class="eyebrow">Funding</div><h2>${esc(USD(s.cost))} a year, ${esc(P(d.budgetPct))} of K-12 spending</h2><div class="body"><div class="row"><div class="big"><b>${esc(d.perPupil?USDf(d.perPupil):'n/a')}</b><span>average per participating student</span></div><div class="big"><b>${esc(USD(s.budget))}</b><span>K-12 budget (choice spending added where outside it)</span></div><div class="big"><b>${esc(s.cap?USD(s.cap):'none')}</b><span>program cap${s.limiting?' ('+esc(s.limiting.trim().toLowerCase())+')':''}</span></div></div>${s.util?`<p class="sub">Utilization: ${esc(s.util.trim())}.</p>`:''}</div>`);
+  updOf(s).forEach(u=>pg.push(`<div class="eyebrow">Recent development</div><h2>${esc(u.t)}</h2><div class="body"><ul>${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sub" style="font-size:1.4cqw;margin:0">Source: ${esc(u.src)}.</p></div>`));
+  pg.push(`<div class="eyebrow">What families say</div><h2>National polling on education freedom</h2><div class="body"><div class="row">${POLL.slice(0,3).map(p=>`<div class="big"><b>${p[0]}</b><span>${esc(p[1])}</span></div>`).join('')}</div><p class="sub" style="font-size:1.4cqw;margin:0">${esc(POLL_SRC)}</p></div>`);
   if(s.ps) pg.push(`<div class="eyebrow">Private schools</div><h2>${esc(N(s.ps.schools))} private schools, about ${esc(N(s.ps.students))} students</h2><div class="body">${s.ps.top.map(c=>bar(c[0],c[1],N(c[1]),Math.max(...s.ps.top.map(x=>x[1])))).join('')}<p class="sub" style="font-size:1.4cqw;margin:0">Cities with the most private schools. Source: ${esc(SRC5)}.</p></div>`);
   pg.push(`<div class="eyebrow">Federal tax credit scholarship</div><h2>${esc(s.ftcs)}</h2><div class="body"><p class="sub" style="max-width:60ch">${esc(ftcsLine(s))}</p>${s.ftcsNote&&!/^State has not|^Already|^State declined/.test(s.ftcsNote)?`<p class="sub" style="font-size:1.5cqw">${esc(s.ftcsNote)}</p>`:''}</div>`);
-  pg.push(`<div class="eyebrow">2027 Strategy</div><h2>${esc(tags(s).length?tags(s)[0].t:'No 2027 strategy focus listed')}</h2><div class="body"><ul>${tags(s).slice(1).map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul><p class="sub" style="max-width:68ch;font-size:1.75cqw;margin-top:0">${esc(s.elect||'No state-specific note in the election review.')}</p></div>`);
+  if(hasStrat(s)) pg.push(`<div class="eyebrow">2027 Strategy</div><h2>${esc(tags(s).length?tags(s)[0].t:'2027 Strategy')}</h2><div class="body"><ul>${tags(s).slice(1).map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul>${s.elect?`<p class="sub" style="max-width:68ch;font-size:1.75cqw;margin-top:0">${esc(s.elect)}</p>`:''}</div>`);
   const cal=calItems(s);
   pg.push(`<div class="eyebrow">2027 calendar and open enrollment</div><h2>${esc(sessionLine(s))}</h2><div class="body"><div class="row">${cal.slice(0,4).map(r=>`<div class="big"><b style="font-size:3.2cqw">${esc(fd(r[1]).replace(/, 20(\d\d)$/,', 20$1'))}</b><span>${esc(r[0])}</span></div>`).join('')}</div><p class="sub" style="max-width:70ch;font-size:1.7cqw">${esc(oeLine(s))}</p></div>`);
   if(milesOf(s).length) pg.push(`<div class="eyebrow">Program dates</div><h2>Application and renewal milestones</h2><div class="body"><table><thead><tr><th>Milestone</th><th>Date</th><th>Timing</th></tr></thead><tbody>${milesOf(s).map(m=>`<tr><td>${esc(m.mile)}</td><td>${esc(m.when)}</td><td>${esc(m.timing)}</td></tr>`).join('')}</tbody></table><p class="sub" style="font-size:1.4cqw">${esc(milesOf(s)[0].prog)}. Source: ${esc(milesOf(s)[0].src)}.</p></div>`);
@@ -427,12 +500,15 @@ function infographic(s){
    ${s.programs.length?`<div class="ig-sec"><h3>Students by program</h3><p class="s">Participation as reported for each program.</p><div class="hbars">${s.programs.filter(p=>p.part).sort((x,y)=>y.part-x.part).map(p=>`<div class="hb"><span>${esc(p.name.length>56?p.name.slice(0,54)+'…':p.name)}</span><div class="track"><i style="width:${p.part/maxP*100}%"></i></div><b class="num">${N(p.part)}</b></div>`).join('')}</div></div>`:''}
    <div class="ig-sec"><h3>Key figures</h3><div class="callout"><div><b>${esc(C(s.total))}</b><small>K-12 students</small></div><div><b>${esc(d.hasProg?C(s.part):C(d.noChoice))}</b><small>${d.hasProg?'in a choice program':'with no choice option'}</small></div><div><b>${esc(d.hasProg?USD(s.cost):'$0')}</b><small>choice spending</small></div><div><b>${esc(d.hasProg&&d.perPupil?USDf(d.perPupil):'n/a')}</b><small>per participating student</small></div></div></div>
    <div class="ig-sec"><h3>Federal tax credit scholarship: ${esc(s.ftcs)}</h3><p class="s" style="margin:0">${esc(ftcsLine(s))}</p></div>
-   <div class="ig-sec"><h3>2027 Strategy</h3><div class="tagrow" style="margin-top:8px">${tagChips(s)}</div><p class="s" style="margin:0">${esc(s.elect||'No state-specific note in the election review.')}</p></div>
+   ${hasStrat(s)?`<div class="ig-sec"><h3>2027 Strategy</h3>${tags(s).length?`<div class="tagrow" style="margin-top:8px">${tagChips(s)}</div>`:''}${s.elect?`<p class="s" style="margin:0">${esc(s.elect)}</p>`:''}</div>`:''}
    <div class="ig-sec"><h3>2027 legislative calendar</h3><p class="s">${esc(sessionLine(s))}</p><div class="callout">${calItems(s).map(r=>`<div><b style="font-size:19px">${esc(fd(r[1]).replace(/, 20/,' ’'))}</b><small>${esc(r[0])}</small></div>`).join('')||'<span class="empty">No dates listed.</span>'}</div></div>
    ${milesOf(s).length?`<div class="ig-sec"><h3>Program application and renewal dates</h3><div style="overflow-x:auto;margin-top:8px">${milesTable(s)}</div></div>`:''}
+   ${updOf(s).map(u=>`<div class="ig-sec"><h3>${esc(u.t)}</h3><p class="s">${esc(u.p)}</p><ul>${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="s" style="margin:0">Source: ${esc(u.src)}.</p></div>`).join('')}
+   <div class="ig-sec"><h3>What families say</h3><p class="s">National polling.</p>${pollList(5)}<p class="s" style="margin:12px 0 0">${esc(POLL_PARTY)}</p></div>
    ${s.ps?`<div class="ig-sec"><h3>Private schools in ${esc(s.name)}</h3><p class="s">${esc(N(s.ps.schools))} schools, about ${esc(N(s.ps.students))} students. Cities with the most private schools:</p>${psBars(s)}</div>`:''}
    ${taxcOf(s)?`<div class="ig-sec"><h3>Tax credit administration</h3><div style="overflow-x:auto;margin-top:8px">${taxcTable(s)}</div></div>`:''}
    ${s.oe?`<div class="ig-sec"><h3>Open enrollment practices</h3><p class="s">${esc(oeLine(s))} Each bar shows points earned out of the maximum for that practice.</p><div class="hbars">${OE_M.map((m,i)=>s.oe.m[i]==null?'':`<div class="hb"><span>${esc(m[0])}</span><div class="track"><i style="width:${s.oe.m[i]/m[1]*100}%"></i></div><b class="num">${s.oe.m[i]}/${m[1]}</b></div>`).join('')}</div></div>`:''}
+   <div class="ig-sec">${CONTACT}${LOCKUP}</div>
    <div class="ig-sec" style="font-size:11px;color:var(--muted)">Sources: ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}. Program data year ${esc(s.srcYear||'n/a')}. Estimates.${s.leads?'<br>'+esc(leadsTxt(s)):''}</div></div>`;
 }
 
@@ -441,7 +517,7 @@ function bgDoc(s){
   const d=s.d,n=esc(s.name);
   const para=[];
   const sec=(h,body)=>`<h2>${h}</h2>${body}`;
-  let h=`<h1>${n}: school choice background brief</h1><div class="meta">${esc(d.cat.short)} · Source: ${esc(SRC)}</div>`;
+  let h=`${banner(s,'Background brief: current school choice, room for improvement and political background','school choice in')}<div class="meta">${esc(d.cat.short)} · Source: ${esc(SRC)}</div>`;
   h+=sec('Summary',`<p>${esc(headline(s))} ${lede(s)}</p><p>${esc(d.cat.desc)} ${esc(ftcsLine(s))}</p>`);
   h+=sec('Enrollment context',`<p>${n} has an estimated ${N(s.total)} K-12 students: ${N(s.pub)} in public schools (Fall 2024), ${N(s.priv)} in private schools (NCES, Fall 2021, excluding pre-kindergarten) and ${N(s.home)} home schooled (2026 estimate).</p>`);
   if(d.hasProg){
@@ -453,15 +529,16 @@ function bgDoc(s){
   }
   h+=sec('Federal tax credit scholarship',`<p>${esc(ftcsLine(s))}</p>${s.ftcsNote&&!/^State has not|^Already|^State declined/.test(s.ftcsNote)?`<p class="note">${esc(s.ftcsNote)}</p>`:''}`);
   h+=sec('Gaps and opportunities',`<p>${esc(s.needs?s.needs.replace(/^✓\s*/,'')+'.':'n/a')} ${d.cat.cls==='universal'?'The state already offers universal eligibility without an enrollment cap, so the opportunity is growing participation.':d.cat.cls==='capped'?`The gap between statutory eligibility (${P(d.statute,0)}) and cap-adjusted capacity (${P(d.trueAcc)}) is the main lever.`:d.cat.cls==='limited'?`The gap between statutory eligibility (${P(d.statute,0)}) and cap-adjusted capacity (${P(d.trueAcc)}) shows both the eligibility and funding barriers.`:'There is no existing program to expand, so the opportunity is enacting one.'}</p>`);
-  h+=sec('2027 Strategy',`<p>${tags(s).length?'Strategy focus: '+esc([...new Set(tags(s).map(t=>t.t))].join('; '))+'.':'The election review lists no 2027 strategy focus for '+n+'.'}</p><p>${esc(s.elect||'The review has no state-specific note for '+s.name+'.')}</p><p class="note">Source: ${esc(SRC2)}. This is a draft; confirm before external use.</p>`);
+  if(hasStrat(s)) h+=sec('2027 Strategy',`${tags(s).length?`<p>Strategy focus: ${esc([...new Set(tags(s).map(t=>t.t))].join('; '))}.</p>`:''}${s.elect?`<p>${esc(s.elect)}</p>`:''}<p class="note">Source: ${esc(SRC2)}.</p>`);
   const cal=calItems(s);
   h+=sec('2027 legislative calendar',`<p>${esc(sessionLine(s))}</p>${cal.length?`<table><thead><tr><th>Milestone</th><th>Date</th></tr></thead><tbody>${cal.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(fd(r[1]))}</td></tr>`).join('')}</tbody></table>`:''}<p class="note">Source: ${esc(SRC3)}.</p>`);
   if(milesOf(s).length) h+=sec('Program application and renewal dates',milesTable(s)+'<p class="note">Timing is counted from the viewer\'s current date.</p>');
   if(s.ps) h+=sec('Private school landscape',`<p>${esc(psTxt(s))}</p><table><thead><tr><th>City</th><th>Private schools</th></tr></thead><tbody>${s.ps.top.map(c=>`<tr><td>${esc(c[0])}</td><td>${N(c[1])}</td></tr>`).join('')}</tbody></table><p class="note">Cities are listed by number of private schools, not by population. Source: ${esc(SRC5)}.</p>`);
   if(taxcOf(s)) h+=sec('Tax credit administration',taxcTable(s));
+  updOf(s).forEach(u=>{h+=sec('Recent developments',`<p><b>${esc(u.t)}.</b> ${esc(u.p)}</p><ul>${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(u.more)}</p><blockquote>${esc(u.q[0])}<br><cite>${esc(u.q[1])}</cite></blockquote><p class="note">Source: ${esc(u.src)}.</p>`)});
+  h+=sec('What families say',`<p>National polling on education freedom:</p>${pollList(5)}<p>${esc(POLL_PARTY)}</p><p class="note">${esc(POLL_SRC)}.</p>`);
   h+=sec('Open enrollment (public school choice)',s.oe?`<p>${esc(oeLine(s))}</p><table><thead><tr><th>Best practice</th><th>Points earned</th></tr></thead><tbody>${OE_M.map((m,i)=>`<tr><td>${esc(m[0])}</td><td>${s.oe.m[i]==null?'n/a':s.oe.m[i]+' of '+m[1]}</td></tr>`).join('')}</tbody></table><p class="note">Source: ${esc(SRC4)}.</p>`:`<p>${esc(oeLine(s))}</p>`);
-  h+=sec('Open questions to verify',`<ul class="qs"><li>Confirm the latest participation counts with the state education agency (workbook data year: ${esc(s.srcYear||'n/a')}).</li><li>Confirm any court challenges or pending legislation affecting ${n}'s program.</li><li>Confirm the state's current federal tax credit scholarship opt-in status (${esc(s.ftcs)}).</li></ul>`);
-  h+=`<p class="note">Prepared from ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}. All figures are estimates; verify before external use.</p>${s.leads?`<p class="note">${esc(leadsTxt(s))}</p>`:''}`;
+  h+=`<p class="note">Prepared from ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}. All figures are estimates.</p>${CONTACT}${LOCKUP}${s.leads?`<p class="note">${esc(leadsTxt(s))}</p>`:''}`;
   return `<article class="doc" id="doc-bg">${h}</article>`;
 }
 
@@ -481,9 +558,9 @@ function browse(){
   const janN=DATA.filter(s=>s.sess&&s.sess.start&&/^1\/\d+\/27$/.test(s.sess.start)).length;
   return `<section class="hero"><h1>school choice, state by state.</h1><p>Pick any state to generate a one-pager, slideshow, infographic and background document. Each combines the 2026 choice availability workbook, the 2026 election review, 2027 session dates and open-enrollment practices, private school counts. ${DATA.length} jurisdictions: 50 states and DC.</p></section>
   <div class="stats">
-   <div class="stat"><b>${C(NAT.part)}</b><small>students in choice programs (${P(NAT.share)} of ${C(NAT.students)} K-12)</small></div>
-   <div class="stat"><b>${C(NAT.elig)}</b><small>eligible by statute (${P(NAT.statute,0)})</small></div>
-   <div class="stat"><b>${C(NAT.eligLim)}</b><small>eligible once caps are applied (${P(NAT.trueAcc,0)})</small></div>
+   <div class="stat"><b>${Cm(NAT.part)}</b><small>students in choice programs (${P(NAT.share)} of ${Cm(NAT.students)} K-12)</small></div>
+   <div class="stat"><b>${Cm(NAT.elig)}</b><small>eligible by statute (${P(NAT.statute,0)})</small></div>
+   <div class="stat"><b>${Cm(NAT.eligLim)}</b><small>eligible once caps are applied (${P(NAT.trueAcc,0)})</small></div>
    <div class="stat"><b>${USD(NAT.cost)}</b><small>choice spending (${P(NAT.budgetPct)} of K-12 budgets)</small></div>
    <div class="stat"><b>${NAT.byCat.universal}</b><small>truly universal states</small></div>
    <div class="stat"><b>${janN}</b><small>legislatures convene in January 2027</small></div>
@@ -497,7 +574,7 @@ function browse(){
    <div class="panel"><h2>All states</h2><div class="tools"><input class="sel" id="q" type="search" placeholder="Search a state" value="${esc(q)}" aria-label="Search states"><select class="sel" id="sf" aria-label="Filter by strategy">${SFILTERS.map(f=>`<option value="${f[0]}" ${sfilt===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select></div>
     <div class="tablebox"><table><thead><tr>${COLS.map(c=>`<th class="${c[3]?'r':''}" data-s="${c[0]}" tabindex="0" ${sortK===c[0]?`aria-sort="${sortD>0?'ascending':'descending'}"`:''}>${c[1]}</th>`).join('')}</tr></thead><tbody>${list.map(s=>`<tr data-go="${s.abbr.toLowerCase()}" tabindex="0">${COLS.map(c=>`<td class="${c[3]?'r num':''}">${cells[c[0]](s)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${COLS.length}" class="empty">No states match.</td></tr>`}</tbody></table></div></div>
   </div>
-  <p class="note" style="margin-top:16px">Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}. The election review is a draft. Enrollment: public (Fall 2024), private (NCES 2021, excludes pre-K), home school (2026). Choice costs outside the education budget were added to it; tax deductions were not applied. All figures are estimates.</p>`;
+  <p class="note" style="margin-top:16px">Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}.  Enrollment: public (Fall 2024), private (NCES 2021, excludes pre-K), home school (2026). Choice costs outside the education budget were added to it; tax deductions were not applied. All figures are estimates.</p>`;
 }
 
 /* ---------- STATE PAGE ---------- */
