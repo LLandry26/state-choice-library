@@ -222,6 +222,13 @@ tbody tr:hover{background:var(--surface2)}
 .paper h3:nth-of-type(3){color:#DA5932}
 .paper h3:nth-of-type(4){color:#7F9741}
 .paper .cols p{margin:0 0 16px}
+.paper .ops{padding:22px 0 6px;border-top:2px dotted #BFCBD0;margin:0}
+.paper .ops h2{font-size:28px;line-height:1.15;font-weight:300;margin:0 0 12px;color:var(--fg)}
+.paper .ops h3{font:700 16px/1.3 var(--f-body);color:#3989A2;margin:0 0 6px}
+.paper .ops .cols{margin-top:6px}
+.paper .ops p,.paper .ops li{font-size:16px;line-height:1.62}
+.paper .ops .leg,.paper .ops table{margin-top:4px}
+.paper .ops .tagrow{margin-bottom:10px}
 .callbox{background:rgba(78,165,192,.14);border-radius:14px;padding:16px 20px;margin:0 0 18px;color:var(--fg)}
 .callbox h3,.paper .callbox h3{color:#3989A2;margin:0 0 6px}
 .callbox .pin{display:block;margin-bottom:6px}
@@ -489,6 +496,7 @@ const catChip=s=>`<span class="chip cat cat-${s.d.cat.cls}">${esc(s.d.cat.short)
 /* ---------- ONE-PAGER ---------- */
 function onePager(s){
   const d=s.d;
+  const ops=(h,body)=>`<section class="ops"><h2>${esc(h)}</h2>${body}</section>`;
   const kp=d.hasProg?[
     [C(s.part),'students using choice'],[P(d.share),'of K-12 students participate'],[P(d.statute,0),'eligible by statute'],[P(d.trueAcc),'served at full cap capacity'],[USD(s.cost),'choice spending'],[P(d.budgetPct),'share of K-12 budget']
   ]:[[C(s.total),'K-12 students (public, private, home)'],[C(d.noChoice),'students without a choice option'],['0%','eligible by statute'],[s.ftcs,'federal tax credit scholarship status']];
@@ -497,28 +505,15 @@ function onePager(s){
   <p class="lede">${lede(s)}</p>
   ${impBox(s)}
   <div class="kpis">${kp.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><small>${esc(k[1])}</small></div>`).join('')}</div>
-  <div class="cols">
-   <div>
-    <h3>Where ${esc(s.name)} stands</h3>
-    <ul>${takeaways(s).map(t=>`<li>${t}</li>`).join('')}</ul>
-    <h3>Private schools</h3><p>${esc(psTxt(s))}</p>
-   </div>
-   <div>
-    <h3>Federal tax credit scholarship</h3>
-    <p>${esc(ftcsLine(s))}</p>
-    
-   </div>
-  </div>
-  <div class="cols">
-   ${hasStrat(s)?`<div><h3>2027 Strategy</h3>${tags(s).length?`<div class="tagrow">${tagChips(s)}</div>`:''}${s.elect?`<p>${esc(s.elect)}</p>`:''}${saddHTML(s)}</div>`:''}
-   <div><h3>2027 session</h3><p>${esc(sessionLine(s))}</p>${s.sess&&s.sess.prefile?`<p>Prefiling ${/\/26$/.test(s.sess.prefile)&&dayDiff(s.sess.prefile)<0?'opened':'opens'} ${esc(fd(s.sess.prefile))}.</p>`:''}<h3>Open enrollment</h3><p style="margin:0">${esc(oeLine(s))}</p></div>
-  </div>
-  ${legCols(s).length?`<h3 style="margin-top:14px">2027 legislative leaders</h3>${legHTML(s)}`:''}
-  ${milesOf(s).length?`<h3 style="margin-top:14px">Program application and renewal dates</h3>${milesTable(s)}`:''}
-  ${taxcOf(s)?`<h3 style="margin-top:14px">Tax credit administration</h3>${taxcTable(s)}`:''}
-  ${s.programs.length?`<h3 style="margin-top:14px">Programs</h3><table class="mini">${PROG_HEAD}<tbody>${progRows(s)}</tbody></table>${platHTML(s)}`:''}
-  ${updOf(s).map(u=>`<div class="callbox">${PIN}<h3>Recent development</h3><p style="margin:0 0 8px"><b>${esc(u.t)}</b></p><p style="margin:0 0 8px">${esc(u.p)}</p><ul style="margin:0 0 8px">${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note" style="margin:0">Source: ${esc(u.src)}.</p></div>`).join('')}
-  <div class="callbox">${PIN}<h3>What families say</h3>${pollList(s.poll?4:3,s)}<p class="note" style="margin:8px 0 0">${esc(pollSrc(s))}</p>${pollAlso(s)}</div>
+  ${ops('Where '+s.name+' stands',`<ul>${takeaways(s).map(t=>`<li>${t}</li>`).join('')}</ul><div class="cols"><div><h3>Private schools</h3><p>${esc(psTxt(s))}</p></div><div><h3>Federal tax credit scholarship</h3><p>${esc(ftcsLine(s))}</p></div></div>`)}
+  ${hasStrat(s)?ops('2027 Strategy',`${tags(s).length?`<div class="tagrow">${tagChips(s)}</div>`:''}${s.elect?`<p>${esc(s.elect)}</p>`:''}${saddHTML(s)}`):''}
+  ${ops('2027 session and open enrollment',`<div class="cols"><div><h3>2027 session</h3><p>${esc(sessionLine(s))}</p>${s.sess&&s.sess.prefile?`<p>Prefiling ${/\/26$/.test(s.sess.prefile)&&dayDiff(s.sess.prefile)<0?'opened':'opens'} ${esc(fd(s.sess.prefile))}.</p>`:''}</div><div><h3>Open enrollment</h3><p>${esc(oeLine(s))}</p></div></div>`)}
+  ${legCols(s).length?ops('2027 legislative leaders',legHTML(s)):''}
+  ${milesOf(s).length?ops('Program application and renewal dates',milesTable(s)):''}
+  ${taxcOf(s)?ops('Tax credit administration',taxcTable(s)):''}
+  ${s.programs.length?ops('Programs',`<table class="mini">${PROG_HEAD}<tbody>${progRows(s)}</tbody></table>${platHTML(s)}`):''}
+  ${updOf(s).map(u=>ops('Recent development',`<p style="margin:0 0 8px"><b>${esc(u.t)}</b></p><p style="margin:0 0 8px">${esc(u.p)}</p><ul style="margin:0 0 8px">${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note" style="margin:0">Source: ${esc(u.src)}.</p>`)).join('')}
+  ${ops('What families say',`${pollList(s.poll?4:3,s)}<p class="note" style="margin:10px 0 0">${esc(pollSrc(s))}</p>${pollAlso(s)}`)}
   ${contactBlock(s)}
   ${LOCKUP}
   <div class="foot">Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}; ${SRC5}; ${SRC6}. Enrollment: public (Fall 2024), private (NCES, 2021), home school (2026). Program data year: ${esc(s.srcYear||'n/a')}. Figures are estimates.${s.leads?'<br>'+esc(policyTxt(s)):''}</div>
