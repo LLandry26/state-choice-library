@@ -391,7 +391,10 @@ const SRC6='National Conference of State Legislatures, 2027 State Legislative Le
 const legCols=s=>{const L=s.leg;if(!L)return [];if(L.single)return L.l.length?[[L.single,L.l]]:[];return [['House / Assembly',L.house],['Senate',L.senate]].filter(c=>c[1].length)};
 const legHTML=s=>{const c=legCols(s);return c.length?`<div class="leg">${c.map(x=>`<div><h4>${esc(x[0])}</h4><ul>${x[1].map(p=>`<li><span>${esc(p[0])}</span> <b>${esc(p[1])}</b></li>`).join('')}</ul></div>`).join('')}</div>`:''};
 const leadsTxt=s=>s.leads?`GA director: ${s.leads.ga.join(', ')} · Policy director: ${s.leads.policy.join(', ')}`:'';
-const leadsHTML=(s,cls)=>s.leads?`<div class="${cls||'leads'}">${esc(leadsTxt(s))}</div>`:'';
+const policyTxt=s=>s.leads?`Policy director: ${s.leads.policy.join(', ')}`:'';
+const GA_CONTACT={"Meaghan O'Brien":{email:'mobrien@yeseverykid.com',phone:'227.284.3147'}};
+const contactBlock=s=>s.leads?`<div class="contact"><h3>Contact us</h3>${s.leads.ga.map(n=>{const c=GA_CONTACT[n]||{};return `<div><b>${esc(n)}</b><em>Government Affairs Director</em>${c.email?`<span>${esc(c.email)}</span>`:''}${c.phone?`<span>${esc(c.phone)}</span>`:''}</div>`}).join('')}</div>`:'';
+const leadsHTML=(s,cls)=>s.leads?`<div class="${cls||'leads'}">${esc(policyTxt(s))}</div>`:'';
 const calItems=s=>{const x=s.sess||{};return [['Convenes',x.start],['Adjourns',x.end],['Prefiling begins',x.prefile],['House bill deadline',x.house],['Senate bill deadline',x.senate],['Crossover',x.cross]].filter(r=>r[1])};
 
 /* ---------- generated copy (every figure comes from the workbook) ---------- */
@@ -476,9 +479,9 @@ function onePager(s){
   ${s.programs.length?`<h3 style="margin-top:14px">Programs</h3><table class="mini">${PROG_HEAD}<tbody>${progRows(s)}</tbody></table>`:''}
   ${updOf(s).map(u=>`<div class="callbox">${PIN}<h3>Recent development</h3><p style="margin:0 0 8px"><b>${esc(u.t)}</b></p><p style="margin:0 0 8px">${esc(u.p)}</p><ul style="margin:0 0 8px">${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note" style="margin:0">Source: ${esc(u.src)}.</p></div>`).join('')}
   <div class="callbox">${PIN}<h3>What families say</h3>${pollList(3)}<p class="note" style="margin:8px 0 0">${esc(POLL_SRC)}</p></div>
-  ${CONTACT}
+  ${contactBlock(s)}
   ${LOCKUP}
-  <div class="foot">Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}; ${SRC5}; ${SRC6}. Enrollment: public (Fall 2024), private (NCES, 2021), home school (2026). Program data year: ${esc(s.srcYear||'n/a')}. Figures are estimates.${s.leads?'<br>'+esc(leadsTxt(s)):''}</div>
+  <div class="foot">Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}; ${SRC5}; ${SRC6}. Enrollment: public (Fall 2024), private (NCES, 2021), home school (2026). Program data year: ${esc(s.srcYear||'n/a')}. Figures are estimates.${s.leads?'<br>'+esc(policyTxt(s)):''}</div>
   </article>`;
 }
 
@@ -510,7 +513,7 @@ function slides(s){
 let slideIdx=0;
 function deckHTML(s){
   const pg=slides(s);slideIdx=clamp(slideIdx,0,pg.length-1);
-  return `<div class="deckbox" id="deck"><div class="slide" id="slide"><div class="in">${pg[slideIdx]}</div><span class="lead" id="lead">${slideIdx===pg.length-1?esc(leadsTxt(s)):''}</span><span class="src">${esc(s.name)} · ${SRC}</span><span class="pg num">${slideIdx+1} / ${pg.length}</span></div>
+  return `<div class="deckbox" id="deck"><div class="slide" id="slide"><div class="in">${pg[slideIdx]}</div><span class="lead" id="lead">${slideIdx===pg.length-1?esc(policyTxt(s)):''}</span><span class="src">${esc(s.name)} · ${SRC}</span><span class="pg num">${slideIdx+1} / ${pg.length}</span></div>
   <div class="deckctl"><button class="btn" id="prev" aria-label="Previous slide">Back</button><div class="dots">${pg.map((_,i)=>`<button data-i="${i}" aria-label="Slide ${i+1}" ${i===slideIdx?'aria-current="true"':''}></button>`).join('')}</div><button class="btn pri" id="next" aria-label="Next slide">Next</button><button class="btn" id="full">Full screen</button></div></div>`;
 }
 
@@ -541,8 +544,8 @@ function infographic(s){
    ${s.ps?`<div class="ig-sec"><h3>Private schools in ${esc(s.name)}</h3><p class="s">${esc(N(s.ps.schools))} schools, about ${esc(N(s.ps.students))} students. Cities with the most private schools:</p>${psBars(s)}</div>`:''}
    ${taxcOf(s)?`<div class="ig-sec"><h3>Tax credit administration</h3><div style="overflow-x:auto;margin-top:8px">${taxcTable(s)}</div></div>`:''}
    ${s.oe?`<div class="ig-sec"><h3>Open enrollment practices</h3><p class="s">${esc(oeLine(s))} Each bar shows points earned out of the maximum for that practice.</p><div class="hbars">${OE_M.map((m,i)=>s.oe.m[i]==null?'':`<div class="hb"><span>${esc(m[0])}</span><div class="track"><i style="width:${s.oe.m[i]/m[1]*100}%"></i></div><b class="num">${s.oe.m[i]}/${m[1]}</b></div>`).join('')}</div></div>`:''}
-   <div class="ig-sec">${CONTACT}${LOCKUP}</div>
-   <div class="ig-sec" style="font-size:11px;color:var(--muted)">Sources: ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}. Program data year ${esc(s.srcYear||'n/a')}. Estimates.${s.leads?'<br>'+esc(leadsTxt(s)):''}</div></div>`;
+   <div class="ig-sec">${contactBlock(s)}${LOCKUP}</div>
+   <div class="ig-sec" style="font-size:11px;color:var(--muted)">Sources: ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}; ${esc(SRC6)}. Program data year ${esc(s.srcYear||'n/a')}. Estimates.${s.leads?'<br>'+esc(policyTxt(s)):''}</div></div>`;
 }
 
 /* ---------- BACKGROUND DOC ---------- */
@@ -572,7 +575,7 @@ function bgDoc(s){
   updOf(s).forEach(u=>{h+=sec('Recent developments',`<p><b>${esc(u.t)}.</b> ${esc(u.p)}</p><ul>${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(u.more)}</p><blockquote>${esc(u.q[0])}<br><cite>${esc(u.q[1])}</cite></blockquote><p class="note">Source: ${esc(u.src)}.</p>`)});
   h+=sec('What families say',`<p>National polling on education freedom:</p>${pollList(5)}<p>${esc(POLL_PARTY)}</p><p class="note">${esc(POLL_SRC)}.</p>`);
   h+=sec('Open enrollment (public school choice)',s.oe?`<p>${esc(oeLine(s))}</p><table><thead><tr><th>Best practice</th><th>Points earned</th></tr></thead><tbody>${OE_M.map((m,i)=>`<tr><td>${esc(m[0])}</td><td>${s.oe.m[i]==null?'n/a':s.oe.m[i]+' of '+m[1]}</td></tr>`).join('')}</tbody></table><p class="note">Source: ${esc(SRC4)}.</p>`:`<p>${esc(oeLine(s))}</p>`);
-  h+=`<p class="note">Prepared from ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}. All figures are estimates.</p>${CONTACT}${LOCKUP}${s.leads?`<p class="note">${esc(leadsTxt(s))}</p>`:''}`;
+  h+=`<p class="note">Prepared from ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}; ${esc(SRC6)}. All figures are estimates.</p>${contactBlock(s)}${LOCKUP}${s.leads?`<p class="note">${esc(policyTxt(s))}</p>`:''}`;
   return `<article class="doc" id="doc-bg">${h}</article>`;
 }
 
@@ -678,7 +681,7 @@ function bindState(s,tab){
 function bindDeck(s){
   const n=slides(s).length;
   const set=i=>{slideIdx=clamp(i,0,n-1);const d=$('#deck');const full=document.fullscreenElement===d;const box=$('#slide');
-    const pg=slides(s);box.querySelector('.in').innerHTML=pg[slideIdx];box.querySelector('.pg').textContent=(slideIdx+1)+' / '+n;$('#lead').textContent=slideIdx===n-1?leadsTxt(s):'';
+    const pg=slides(s);box.querySelector('.in').innerHTML=pg[slideIdx];box.querySelector('.pg').textContent=(slideIdx+1)+' / '+n;$('#lead').textContent=slideIdx===n-1?policyTxt(s):'';
     document.querySelectorAll('.dots button').forEach((b,i)=>i===slideIdx?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))};
   $('#prev').onclick=()=>set(slideIdx-1);$('#next').onclick=()=>set(slideIdx+1);
   document.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>set(+b.dataset.i));
