@@ -383,6 +383,19 @@ a.resbtn{display:inline-block;background:#3989A2;color:#fff;border-radius:20px;p
 .slide .leg li{font-size:1.45cqw;padding-left:0;margin-bottom:.5cqw}
 .slide .leg li::before{display:none}
 .slide .leg li span{color:var(--slide-mute)}
+.qlinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.qlinks a{display:block;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--ink-line);border-top:4px solid #4EA5C0;border-radius:12px;padding:14px 18px}
+.qlinks a:nth-child(2){border-top-color:#DA5932}.qlinks a:nth-child(3){border-top-color:#334e2b}
+.qlinks b{display:block;font-size:18px;margin-bottom:3px}
+.qlinks span{font-size:13.5px;color:var(--muted)}
+.qlinks a:hover{box-shadow:0 2px 10px rgba(0,0,0,.12)}
+@media (max-width:640px){.qlinks{grid-template-columns:minmax(0,1fr)}}
+.allst>summary{cursor:pointer;list-style:none;font:500 28px/1.2 var(--f-head);padding:14px 18px;border:1px solid var(--ink-line);border-radius:12px;background:var(--surface)}
+.allst>summary::-webkit-details-marker{display:none}
+.allst>summary::after{content:"\25BE";float:right;color:#4EA5C0}
+.allst[open]>summary::after{content:"\25B4"}
+.allst[open]>summary{margin-bottom:12px}
+a.back{display:inline-block;margin:0 0 8px;color:var(--accent);text-decoration:none;font-weight:600}
 .toolsbox{margin-top:18px}
 .toollinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 a.tool{display:block;background:var(--surface);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--fg);border:1px solid var(--ink-line)}
@@ -811,12 +824,12 @@ function browse(){
    <div class="stat"><b>${NAT.ftcs['Opted In']||0}</b><small>opted in to the federal tax credit (${NAT.ftcs['Intent']||0} intend to)</small></div>
   </div>
   <section class="statesec">
-   <div class="panel"><h2>All states</h2><div class="tools"><input class="sel" id="q" type="search" placeholder="Search a state" value="${esc(q)}" aria-label="Search states"><select class="sel" id="sf" aria-label="Filter by strategy">${SFILTERS.map(f=>`<option value="${f[0]}" ${sfilt===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select></div>
+   <details class="allst" id="allst" ${tblOpen?'open':''}><summary>All states</summary>
+   <div class="panel"><div class="tools"><input class="sel" id="q" type="search" placeholder="Search a state" value="${esc(q)}" aria-label="Search states"><select class="sel" id="sf" aria-label="Filter by strategy">${SFILTERS.map(f=>`<option value="${f[0]}" ${sfilt===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select></div>
     <div class="tablebox"><table><thead><tr>${COLS.map(c=>`<th class="${c[3]?'r':''}" data-s="${c[0]}" tabindex="0" ${sortK===c[0]?`aria-sort="${sortD>0?'ascending':'descending'}"`:''}>${c[1]}</th>`).join('')}</tr></thead><tbody>${list.map(s=>`<tr data-go="${s.abbr.toLowerCase()}" tabindex="0">${COLS.map(c=>`<td class="${c[3]?'r num':''}">${cells[c[0]](s)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${COLS.length}" class="empty">No states match.</td></tr>`}</tbody></table></div></div>
+   </details>
   </section>
-  ${ptHTML()}
-  ${defenseBox()}
-  ${toolsBox()}
+  <nav class="qlinks" style="margin-top:26px" aria-label="More resources"><a href="#types"><b>Program types</b><span>How each kind of choice program works</span></a><a href="#defense"><b>Defense strategy</b><span>Protecting existing programs in 2027</span></a><a href="#tools"><b>More tools</b><span>Dashboards and bill trackers</span></a></nav>
   <p class="note" style="margin-top:16px">Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}.  Enrollment: public (Fall 2024), private (NCES 2021, excludes pre-K), home school (2026). Choice costs outside the education budget were added to it; tax deductions were not applied. All figures are estimates.</p>`;
 }
 
@@ -878,10 +891,12 @@ function statePage(s,tab){
 const app=$('#app'),jump=$('#jump');
 jump.innerHTML='<option value="">Jump to a state…</option>'+DATA.map(s=>`<option value="${s.abbr.toLowerCase()}">${esc(s.name)}</option>`).join('');
 let cur={st:null,tab:'onepager'};
+let tblOpen=false;
 function parseHash(){
   const h=location.hash.replace('#','').toLowerCase();
   const m=h.match(/^([a-z]{2})(?:-(onepager|slides|infographic|background|resources|implementation))?$/);
   if(m&&BY[m[1]])return {st:m[1],tab:m[2]||'onepager'};
+  if(h==='types'||h==='defense'||h==='tools')return {st:null,tab:null,page:h};
   return {st:null,tab:null};
 }
 function go(st,tab){location.hash=st?(st+(tab&&tab!=='onepager'?'-'+tab:'')):'browse'}
@@ -889,6 +904,7 @@ function render(){
   const p=parseHash();
   if(p.st!==cur.st)slideIdx=0;
   cur=p;
+  if(!p.st&&p.page){const T={types:['Program types',ptHTML],defense:['Defense strategy',defenseBox],tools:['More tools',toolsBox]}[p.page];app.innerHTML=`<p><a class="back" href="#browse">\u2190 Home</a></p>${T[1]()}`;jump.value='';app.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));document.title=T[0]+' · State Choice Library';window.scrollTo(0,0);return}
   if(!p.st){app.innerHTML=browse();jump.value='';bindBrowse();document.title='State Choice Library';return}
   const s=BY[p.st];jump.value=p.st;
   app.innerHTML=statePage(s,p.tab);
@@ -896,6 +912,7 @@ function render(){
   bindState(s,p.tab);
 }
 function bindBrowse(){
+  const ad=document.getElementById('allst');if(ad)ad.addEventListener('toggle',()=>{tblOpen=ad.open});
   app.querySelectorAll('[data-go]').forEach(e=>{e.onclick=()=>go(e.dataset.go);e.onkeydown=ev=>{if(ev.key==='Enter')go(e.dataset.go)}});
   app.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{filt=filt===e.dataset.f?null:e.dataset.f;render()});
   app.querySelectorAll('th[data-s]').forEach(e=>{const f=()=>{if(sortK===e.dataset.s)sortD*=-1;else{sortK=e.dataset.s;sortD=1}render()};e.onclick=f;e.onkeydown=ev=>{if(ev.key==='Enter')f()}});
