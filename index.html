@@ -534,12 +534,12 @@ function onePager(s){
   ${banner(s,headline(s))}
   <p class="lede">${lede(s)}</p>
   ${impBox(s)}
-  <div class="kpis">${kp.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><small>${esc(k[1])}</small></div>`).join('')}</div>
   ${ops('Where '+s.name+' stands',`<ul class="stands">${takeaways(s).map(t=>`<li>${t}</li>`).join('')}</ul>`)}
-  <section class="ops"><div class="cols3"><div><h3>Private schools</h3><p>${esc(psTxt(s))}</p></div><div><h3>Open enrollment</h3>${oeHTML(s)}</div><div><h3>Federal tax credit scholarship</h3><p>${esc(ftcsLine(s))}</p></div></div></section>
+  ${ops('The facts on the program',`<div class="kpis">${kp.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><small>${esc(k[1])}</small></div>`).join('')}</div>`)}
   ${hasStrat(s)?ops('2027 Strategy',`${tags(s).length?`<div class="tagrow">${tagChips(s)}</div>`:''}${s.elect?`<p>${esc(s.elect)}</p>`:''}${saddHTML(s)}`):''}
   ${ops('2027 session dates',`<p>${esc(sessionLine(s))}</p>${s.sess&&s.sess.prefile?`<p>Prefiling ${/\/26$/.test(s.sess.prefile)&&dayDiff(s.sess.prefile)<0?'opened':'opens'} ${esc(fd(s.sess.prefile))}.</p>`:''}`)}
   ${legCols(s).length?ops('2027 legislative leaders',legHTML(s)):''}
+  <section class="ops"><div class="cols3"><div><h3>Private schools</h3><p>${esc(psTxt(s))}</p></div><div><h3>Open enrollment</h3>${oeHTML(s)}</div><div><h3>Federal tax credit scholarship</h3><p>${esc(ftcsLine(s))}</p></div></div></section>
   ${milesOf(s).length?ops('Program application and renewal dates',milesTable(s)):''}
   ${taxcOf(s)?ops('Tax credit administration',taxcTable(s)):''}
   ${s.programs.length?ops('Programs',`<table class="mini">${PROG_HEAD}<tbody>${progRows(s)}</tbody></table>${platHTML(s)}`):''}
