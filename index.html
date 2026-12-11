@@ -564,6 +564,11 @@ const UPD={
   more:'Empowerment Scholarship Accounts let families direct their child\u2019s public education dollars toward private school tuition, homeschooling curriculum, tutoring, educational supplies, online learning and other approved expenses.',
   q:['\u201cToday\u2019s ruling is a significant win for Arizona families and education freedom as a whole. The Arizona Supreme Court made clear that even millions of dollars in outside spending cannot overcome fundamental legal requirements.\u201d','Alexandria Tapia, director of government affairs, yes. every kid.'],
   src:'yes. every kid. press release'}],
+ ID:[{t:'Tax Commission releases first-year Parental Choice Tax Credit report',
+  p:'The Idaho State Tax Commission\u2019s comprehensive report (November 10, 2026, with data as of November 6) covers the first year of the Parental Choice Tax Credit, created by HB 93 in 2025 and updated by HB 934 in 2026.',
+  b:['6,875 parents were awarded credits for 12,238 students. 12,216 are final awards, using the full $49.3 million available after administrative costs.','44.7% of awarded parents were at or below 300% of the federal poverty level and could request an advance payment. 2,488 students received advance payments ($11.6 million) and 9,728 received tax credits ($37.8 million).','The average tax credit approved is $3,880 and the median is $5,000. 600 students with a disability were awarded either a credit or an advance payment ($3.5 million).','Of the $38.8 million in expenses claimed so far, 93.5% was tuition. 77 approved applications are on a waitlist.'],
+  more:'Parents applied through the Tax Commission\u2019s online portal. All advance payments have been distributed, and final numbers are expected in late December once 2025 returns are processed.',
+  src:'Idaho State Tax Commission, Parental Choice Tax Credit Program Comprehensive Report, Nov. 10, 2026 (tax.idaho.gov, EPB00783)'}],
  NM:[{t:'Native cultural schools bill pocket vetoed',
   p:'In April 2025, Gov. Michelle Lujan Grisham pocket vetoed SB 13, the State-Tribal Education Compact Schools Act, which would have let pueblos, tribes and nations open Native language and cultural schools through compacts with the Public Education Department.',
   b:['The bill was limited to five schools in five-year pilot programs and passed both chambers unanimously.','Compact schools would have been exempt from state curriculum and school evaluation rules and would instead have followed the terms of each compact.','The governor\u2019s office cited accountability requirements without an implementation structure. The sponsor said concerns about funding through the public school funding formula may also have played a role.'],
@@ -581,11 +586,11 @@ const whyLine=s=>{const d=s.d;if(s.abbr==='AL')return 'The CHOOSE Act opens to e
   if(d.statute<0.95)return `Only about ${P(d.statute,0)} of students qualify for the program today.`;
   return `Every student qualifies, but about ${P(d.share)} use the program today.`};
 const impBox=s=>`<div class="callbox bigbox">${PIN}<h3>Room for improvement</h3><ul class="imp">${impItems(s).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="why">${esc(whyLine(s))}</p></div>`;
-const leadsTxt=s=>s.leads?`GA director: ${s.leads.ga.join(', ')} · Policy director: ${s.leads.policy.join(', ')}`:'';
-const policyTxt=s=>s.leads?`Policy director: ${s.leads.policy.join(', ')}`:'';
+const leadsTxt=s=>s.leads?`GA director: ${s.leads.ga.join(', ')} · Policy lead: ${s.leads.policy.join(', ')}`:'';
+const policyTxt=s=>s.leads?`Policy lead: ${s.leads.policy.join(', ')}`:'';
 const GA_CONTACT={"Meaghan O'Brien":{email:'mobrien@yeseverykid.com',phone:'227.284.3147'}};
 const contactBlock=s=>s.leads?`<div class="contact"><h3>Contact us</h3>${s.leads.ga.map(n=>{const c=GA_CONTACT[n]||{};return `<div><b>${esc(n)}</b><em>Government Affairs Director</em>${c.email?`<span>${esc(c.email)}</span>`:''}${c.phone?`<span>${esc(c.phone)}</span>`:''}</div>`}).join('')}</div>`:'';
-const policyLine=s=>s.leads?`<div class="policyline"><b>Policy director</b><span>${esc(s.leads.policy.join(', '))}</span></div>`:'';
+const policyLine=s=>s.leads?`<div class="policyline"><b>Policy lead</b><span>${esc(s.leads.policy.join(', '))}</span></div>`:'';
 const leadsHTML=(s,cls)=>s.leads?`<div class="${cls||'leads'}">${esc(policyTxt(s))}</div>`:'';
 const calItems=s=>{const x=s.sess||{};return [['Convenes',x.start],['Adjourns',x.end],['Prefiling begins',x.prefile],['House bill deadline',x.house],['Senate bill deadline',x.senate],['Crossover',x.cross]].filter(r=>r[1])};
 
@@ -761,7 +766,7 @@ function bgDoc(s){
   if(s.ps) h+=sec('Private school landscape',`<p>${esc(psTxt(s))}</p><table><thead><tr><th>City</th><th>Private schools</th></tr></thead><tbody>${s.ps.top.map(c=>`<tr><td>${esc(c[0])}</td><td>${N(c[1])}</td></tr>`).join('')}</tbody></table><p class="note">Cities are listed by number of private schools, not by population. Source: ${esc(SRC5)}.</p>`);
   if(taxcOf(s)) h+=sec('Tax credit administration',taxcTable(s));
   if((s.legal||[]).length) h+=sec('Legal status',legalHTML(s));
-  updOf(s).forEach(u=>{h+=sec('Recent developments',`<p><b>${esc(u.t)}.</b> ${esc(u.p)}</p><ul>${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(u.more)}</p><blockquote>${esc(u.q[0])}<br><cite>${esc(u.q[1])}</cite></blockquote><p class="note">Source: ${esc(u.src)}.</p>`)});
+  updOf(s).forEach(u=>{h+=sec('Recent developments',`<p><b>${esc(u.t)}.</b> ${esc(u.p)}</p><ul>${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${u.more?`<p>${esc(u.more)}</p>`:''}${u.q?`<blockquote>${esc(u.q[0])}<br><cite>${esc(u.q[1])}</cite></blockquote>`:''}<p class="note">Source: ${esc(u.src)}.</p>`)});
   h+=sec('What families say',`<p>${s.poll?esc(s.name)+' polling on education freedom:':'National polling on education freedom:'}</p>${pollList(s.poll?4:5,s)}${s.poll?'':`<p>${esc(POLL_PARTY)}</p>`}<p class="note">${esc(pollSrc(s))}.</p>${pollAlso(s)}`);
   h+=sec('Open enrollment (public school choice)',s.oe?`${oeHTML(s)}<table><thead><tr><th>Best practice</th><th>Points earned</th></tr></thead><tbody>${OE_M.map((m,i)=>`<tr><td>${esc(m[0])}</td><td>${s.oe.m[i]==null?'n/a':s.oe.m[i]+' of '+m[1]}</td></tr>`).join('')}</tbody></table><p class="note">Source: ${esc(SRC4)}.</p>`:`<p>${esc(oeLine(s))}</p>`);
   h+=`<p class="note">Prepared from ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}; ${esc(SRC6)}. All figures are estimates.</p>${contactBlock(s)}${policyLine(s)}${LOCKUP}`;
