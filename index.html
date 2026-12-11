@@ -304,7 +304,8 @@ a.resbtn{display:inline-block;background:#3989A2;color:#fff;border-radius:20px;p
 .paper .legal p,.doc .legal p{margin:6px 0 0;font-size:15px;line-height:1.55}
 .legal .lg-meta{color:var(--muted)}
 .oeul{margin:0 0 10px;padding-left:18px}.oeul li{margin:0 0 6px}
-.leg{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important;gap:8px 28px}
+.leg{grid-template-columns:repeat(var(--n,2),minmax(0,1fr))!important;gap:8px 28px}
+.legx{margin:4px 0 8px}.legx ul{display:flex;flex-wrap:wrap;gap:2px 28px}.legwrap .leg{margin-top:0}
 @media (max-width:720px){.leg{grid-template-columns:minmax(0,1fr)!important}}
 .paper .cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
 .paper .cols2>div{padding:0 26px}
@@ -373,16 +374,17 @@ a.resbtn{display:inline-block;background:#3989A2;color:#fff;border-radius:20px;p
 .statesec{margin-top:30px}
 .statesec .panel{padding:0;border:0}
 .leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 36px;margin:4px 0 16px}
-.leg h4{font:700 15px var(--f-body);color:#3989A2;margin:0 0 6px}
-.paper .leg ul,.doc .leg ul,.leg ul{list-style:none;padding:0;margin:0}
-.leg li{font-size:14px;line-height:1.45;margin:0 0 5px;padding:0}
-.leg li span{color:var(--muted)}
-.leg li b{font-weight:500}
+.leg h4,.legx h4{font:700 15px var(--f-body);color:#3989A2;margin:0 0 6px}
+.paper .leg ul,.doc .leg ul,.leg ul,.legx ul{list-style:none;padding:0;margin:0}
+.leg li,.legx li{font-size:14px;line-height:1.45;margin:0 0 5px;padding:0}
+.leg li span,.legx li span{color:var(--muted)}
+.leg li b,.legx li b{font-weight:500}
 .slide .leg{grid-template-columns:1fr 1fr;gap:1.4cqw 5cqw;margin:0}
 .slide .leg h4{font-size:1.7cqw;color:var(--slide-accent);margin-bottom:.8cqw}
 .slide .leg li{font-size:1.45cqw;padding-left:0;margin-bottom:.5cqw}
 .slide .leg li::before{display:none}
 .slide .leg li span{color:var(--slide-mute)}
+.slide .legx{margin:0 0 1.4cqw}.slide .legx h4{font-size:1.7cqw;color:var(--slide-accent);margin-bottom:.8cqw}.slide .legx li{font-size:1.45cqw;padding-left:0;margin-bottom:.5cqw}.slide .legx li::before{display:none}.slide .legx li span{color:var(--slide-mute)}
 .qlinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px}
 .qlinks a{display:block;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--ink-line);border-top:4px solid #4EA5C0;border-radius:12px;padding:14px 18px}
 .qlinks a:nth-child(2){border-top-color:#DA5932}.qlinks a:nth-child(3){border-top-color:#334e2b}
@@ -578,7 +580,8 @@ const UPD={
 const updOf=s=>UPD[s.abbr]||[];
 const SRC6='National Conference of State Legislatures, 2027 State Legislative Leaders (ncsl.org/legislative-leaders/state-legislative-leaders)';
 const legCols=s=>{const L=s.leg;if(!L)return [];const ex=L.gov?[['Executive',L.gov]]:[];if(L.single)return ex.concat(L.l.length?[[L.single,L.l]]:[]);return ex.concat([['Senate',L.senate],['House / Assembly',L.house]].filter(c=>c[1].length))};
-const legHTML=s=>{const c=legCols(s);return c.length?`<div class="leg" style="--n:${c.length}">${c.map(x=>`<div><h4>${esc(x[0])}</h4><ul>${x[1].map(p=>`<li><span>${esc(p[0])}</span> <b>${esc(p[1])}</b></li>`).join('')}</ul></div>`).join('')}</div>`:''};
+const legBlk=x=>`<div><h4>${esc(x[0])}</h4><ul>${x[1].map(p=>`<li><span>${esc(p[0])}</span> <b>${esc(p[1])}</b></li>`).join('')}</ul></div>`;
+const legHTML=s=>{const c=legCols(s);if(!c.length)return '';const ex=c.filter(x=>x[0]==='Executive'),rest=c.filter(x=>x[0]!=='Executive');return `<div class="legwrap">${ex.length?`<div class="legx">${ex.map(legBlk).join('')}</div>`:''}${rest.length?`<div class="leg" style="--n:${Math.min(rest.length,2)}">${rest.map(legBlk).join('')}</div>`:''}</div>`};
 /* room for improvement, in plain language */
 const impItems=s=>(s.imp&&s.imp.length?s.imp:[s.needs?s.needs.replace(/^\u2713\s*/,''):'']).filter(Boolean);
 const whyLine=s=>{const d=s.d;if(s.abbr==='AL')return 'The CHOOSE Act opens to every Alabama student this spring for the first time, but funding limits will decide how many families can participate.';if(!d.hasProg)return `${N(d.noChoice)} students in ${s.name} have no private school choice program available today.`;
