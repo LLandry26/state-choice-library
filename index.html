@@ -486,7 +486,7 @@ const NAT=(()=>{const t={students:0,part:0,elig:0,eligLim:0,cost:0,budget:0};
   return t})();
 
 /* ---------- strategy, calendar, open enrollment ---------- */
-const SRC5='PrivateSchools.org (NCES Private School Survey 2023-24)',SRC2='2026 Election Review and Implications (draft)',SRC3='2027 MultiState legislative session dates (updated Dec 9, 2026)',SRC4='Reason Foundation, Public Schools Without Boundaries 2026';
+const SRC5='PrivateSchools.org (NCES Private School Survey 2023-24)',SRC3='2027 MultiState legislative session dates (updated Dec 9, 2026)',SRC4='Reason Foundation, Public Schools Without Boundaries 2026';
 const STRAT_LABELS={defense:{1:'Defend existing program',2:'Defend existing program',3:'Defend existing program'},advance:{key:'Advance policy',limited:'Advance policy'},home:{active:'Homeschool and emerging models: active or recent regulation',established:'Homeschool and emerging models: established oversight',monitor:'Homeschool and emerging models: monitor'},fstc:{immediate:'Federal tax credit: immediate implementation question',focus:'Federal tax credit: new-governor focus'}};
 const STRAT_SHORT={defense:{1:'Defend',2:'Defend',3:'Defend'},advance:{key:'Advance',limited:'Advance'},home:{active:'Homeschool',established:'Homeschool',monitor:'Homeschool watch'},fstc:{immediate:'Federal credit',focus:'Federal credit'}};
 const SK=['defense','advance','home','fstc'];
@@ -586,11 +586,11 @@ const whyLine=s=>{const d=s.d;if(s.abbr==='AL')return 'The CHOOSE Act opens to e
   if(d.statute<0.95)return `Only about ${P(d.statute,0)} of students qualify for the program today.`;
   return `Every student qualifies, but about ${P(d.share)} use the program today.`};
 const impBox=s=>`<div class="callbox bigbox">${PIN}<h3>Room for improvement</h3><ul class="imp">${impItems(s).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="why">${esc(whyLine(s))}</p></div>`;
-const leadsTxt=s=>s.leads?`GA director: ${s.leads.ga.join(', ')} · Policy lead: ${s.leads.policy.join(', ')}`:'';
-const policyTxt=s=>s.leads?`Policy lead: ${s.leads.policy.join(', ')}`:'';
+const leadsTxt=s=>s.leads?`GA director: ${s.leads.ga.join(', ')} · Policy Lead: ${s.leads.policy.join(', ')}`:'';
+const policyTxt=s=>s.leads?`Policy Lead: ${s.leads.policy.join(', ')}`:'';
 const GA_CONTACT={"Meaghan O'Brien":{email:'mobrien@yeseverykid.com',phone:'227.284.3147'}};
 const contactBlock=s=>s.leads?`<div class="contact"><h3>Contact us</h3>${s.leads.ga.map(n=>{const c=GA_CONTACT[n]||{};return `<div><b>${esc(n)}</b><em>Government Affairs Director</em>${c.email?`<span>${esc(c.email)}</span>`:''}${c.phone?`<span>${esc(c.phone)}</span>`:''}</div>`}).join('')}</div>`:'';
-const policyLine=s=>s.leads?`<div class="policyline"><b>Policy lead</b><span>${esc(s.leads.policy.join(', '))}</span></div>`:'';
+const policyLine=s=>s.leads?`<div class="policyline"><b>Policy Lead</b><span>${esc(s.leads.policy.join(', '))}</span></div>`:'';
 const leadsHTML=(s,cls)=>s.leads?`<div class="${cls||'leads'}">${esc(policyTxt(s))}</div>`:'';
 const calItems=s=>{const x=s.sess||{};return [['Convenes',x.start],['Adjourns',x.end],['Prefiling begins',x.prefile],['House bill deadline',x.house],['Senate bill deadline',x.senate],['Crossover',x.cross]].filter(r=>r[1])};
 
@@ -670,7 +670,7 @@ function onePager(s){
   ${contactBlock(s)}
   ${policyLine(s)}
   ${LOCKUP}
-  <div class="foot">Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}; ${SRC5}; ${SRC6}. Enrollment: public (Fall 2024), private (NCES, 2021), home school (2026). Program data year: ${esc(s.srcYear||'n/a')}. Figures are estimates.</div>
+  <div class="foot">Sources: ${SRC}; ${SRC3}; ${SRC4}; ${SRC5}; ${SRC6}. Enrollment: public (Fall 2024), private (NCES, 2021), home school (2026). Program data year: ${esc(s.srcYear||'n/a')}. Figures are estimates.</div>
   </article>`;
 }
 
@@ -737,7 +737,7 @@ function infographic(s){
    ${s.oe?`<div class="ig-sec"><h3>Open enrollment practices</h3><p class="s">${esc(oeLine(s))} Each bar shows points earned out of the maximum for that practice.</p><div class="hbars">${OE_M.map((m,i)=>s.oe.m[i]==null?'':`<div class="hb"><span>${esc(m[0])}</span><div class="track"><i style="width:${s.oe.m[i]/m[1]*100}%"></i></div><b class="num">${s.oe.m[i]}/${m[1]}</b></div>`).join('')}</div></div>`:''}
    <div class="ig-sec">${contactBlock(s)}${LOCKUP}</div>
    ${policyLine(s)}
-   <div class="ig-sec" style="font-size:11px;color:var(--muted)">Sources: ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}; ${esc(SRC6)}. Program data year ${esc(s.srcYear||'n/a')}. Estimates.</div></div>`;
+   <div class="ig-sec" style="font-size:11px;color:var(--muted)">Sources: ${esc(SRC)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}; ${esc(SRC6)}. Program data year ${esc(s.srcYear||'n/a')}. Estimates.</div></div>`;
 }
 
 /* ---------- BACKGROUND DOC ---------- */
@@ -757,7 +757,7 @@ function bgDoc(s){
   }
   h+=sec('Federal tax credit scholarship',`<p>${esc(ftcsLine(s))}</p>${s.ftcsNote&&!/^State has not|^Already|^State declined/.test(s.ftcsNote)?`<p class="note">${esc(s.ftcsNote)}</p>`:''}`);
   h+=sec('Room for improvement',`<ul class="imp">${impItems(s).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(whyLine(s))}</p>`);
-  if(hasStrat(s)) h+=sec('2027 Strategy',`${tags(s).length?`<p>Strategy focus: ${esc([...new Set(tags(s).map(t=>t.t))].join('; '))}.</p>`:''}${s.elect?`<p>${esc(s.elect)}</p>`:''}${saddHTML(s)}<p class="note">Source: ${esc(SRC2)}.</p>`);
+  if(hasStrat(s)) h+=sec('2027 Strategy',`${tags(s).length?`<p>Strategy focus: ${esc([...new Set(tags(s).map(t=>t.t))].join('; '))}.</p>`:''}${s.elect?`<p>${esc(s.elect)}</p>`:''}${saddHTML(s)}`);
   const cal=calItems(s);
   h+=sec('2027 legislative calendar',`<p>${esc(sessionLine(s))}</p>${cal.length?`<table><thead><tr><th>Milestone</th><th>Date</th></tr></thead><tbody>${cal.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(fd(r[1]))}</td></tr>`).join('')}</tbody></table>`:''}<p class="note">Source: ${esc(SRC3)}.</p>`);
   if(legCols(s).length) h+=sec('2027 legislative leaders',legHTML(s)+`<p class="note">Party shown in parentheses. Legislative leaders: ${esc(SRC6)}. Governors: MultiState, 2026 election results (November 2026).</p>`);
@@ -769,7 +769,7 @@ function bgDoc(s){
   updOf(s).forEach(u=>{h+=sec('Recent developments',`<p><b>${esc(u.t)}.</b> ${esc(u.p)}</p><ul>${u.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${u.more?`<p>${esc(u.more)}</p>`:''}${u.q?`<blockquote>${esc(u.q[0])}<br><cite>${esc(u.q[1])}</cite></blockquote>`:''}<p class="note">Source: ${esc(u.src)}.</p>`)});
   h+=sec('What families say',`<p>${s.poll?esc(s.name)+' polling on education freedom:':'National polling on education freedom:'}</p>${pollList(s.poll?4:5,s)}${s.poll?'':`<p>${esc(POLL_PARTY)}</p>`}<p class="note">${esc(pollSrc(s))}.</p>${pollAlso(s)}`);
   h+=sec('Open enrollment (public school choice)',s.oe?`${oeHTML(s)}<table><thead><tr><th>Best practice</th><th>Points earned</th></tr></thead><tbody>${OE_M.map((m,i)=>`<tr><td>${esc(m[0])}</td><td>${s.oe.m[i]==null?'n/a':s.oe.m[i]+' of '+m[1]}</td></tr>`).join('')}</tbody></table><p class="note">Source: ${esc(SRC4)}.</p>`:`<p>${esc(oeLine(s))}</p>`);
-  h+=`<p class="note">Prepared from ${esc(SRC)}; ${esc(SRC2)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}; ${esc(SRC6)}. All figures are estimates.</p>${contactBlock(s)}${policyLine(s)}${LOCKUP}`;
+  h+=`<p class="note">Prepared from ${esc(SRC)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}; ${esc(SRC6)}. All figures are estimates.</p>${contactBlock(s)}${policyLine(s)}${LOCKUP}`;
   return `<article class="doc" id="doc-bg">${h}</article>`;
 }
 
@@ -820,7 +820,7 @@ function browse(){
   list.sort((a,b)=>{const x=col[2](a),y=col[2](b);return (typeof x==='string'?x.localeCompare(y):x-y)*sortD||a.name.localeCompare(b.name)});
   const inList=new Set(list.map(s=>s.abbr));
   const janN=DATA.filter(s=>s.sess&&s.sess.start&&/^1\/\d+\/27$/.test(s.sess.start)).length;
-  return `<section class="hero"><h1>school choice, state by state.</h1><p>Pick any state to generate a one-pager, slideshow, infographic and background document. Each combines the 2026 choice availability workbook, the 2026 election review, 2027 session dates and open-enrollment practices, private school counts. ${DATA.length} jurisdictions: 50 states and DC.</p></section>
+  return `<section class="hero"><h1>school choice, state by state.</h1><p>Pick any state to generate a one-pager, slideshow, infographic and background document. Each combines the 2026 choice availability workbook, 2027 session dates and open-enrollment practices, private school counts. ${DATA.length} jurisdictions: 50 states and DC.</p></section>
   <section class="mapsec"><div class="mapbox">${usMap(inList)}</div>
    <div class="legend">${CATS.map(c=>`<button data-f="${c.cls}" aria-pressed="${filt===c.cls}" class="cat-${c.cls}"><i></i>${esc(c.short)} (${NAT.byCat[c.cls]})</button>`).join('')}</div>
    <p class="note" style="margin:8px 0 0">Colors show each state's current choice status. Select a category to filter the map and table, or click a state to open its resources.</p></section>
@@ -841,7 +841,7 @@ function browse(){
    </details>
   </section>
   <nav class="qlinks" style="margin-top:26px" aria-label="More resources"><a href="#types"><b>Program types</b><span>How each kind of choice program works</span></a><a href="#defense"><b>Defense strategy</b><span>Protecting existing programs in 2027</span></a><a href="#tools"><b>More tools</b><span>Dashboards and bill trackers</span></a></nav>
-  <p class="note" style="margin-top:16px">Federal tax credit opt-in status: DFER FSTC Opt-In Tracker (dfer.org/fstc/opt-in-tracker), updated December 7, 2026; New Mexico per the Governor\u2019s Office, November 4, 2026. Sources: ${SRC}; ${SRC2}; ${SRC3}; ${SRC4}.  Enrollment: public (Fall 2024), private (NCES 2021, excludes pre-K), home school (2026). Choice costs outside the education budget were added to it; tax deductions were not applied. All figures are estimates.</p>`;
+  <p class="note" style="margin-top:16px">Federal tax credit opt-in status: DFER FSTC Opt-In Tracker (dfer.org/fstc/opt-in-tracker), updated December 7, 2026; New Mexico per the Governor\u2019s Office, November 4, 2026. Sources: ${SRC}; ${SRC3}; ${SRC4}.  Enrollment: public (Fall 2024), private (NCES 2021, excludes pre-K), home school (2026). Choice costs outside the education budget were added to it; tax deductions were not applied. All figures are estimates.</p>`;
 }
 
 /* ---------- STATE PAGE ---------- */
