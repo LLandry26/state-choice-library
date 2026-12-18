@@ -951,7 +951,7 @@ function statePage(s,tab){
   const canCopy=tab==='background'||tab==='infographic';
   return `<div class="shead"><h1>${esc(s.name)}</h1>${catChip(s)}<span class="sp"></span><button class="btn" data-go="${prev.abbr.toLowerCase()}">← ${esc(prev.abbr)}</button><button class="btn" data-go="${next.abbr.toLowerCase()}">${esc(next.abbr)} →</button></div>
   <div class="tabs" role="tablist">${TABS.concat((s.impl||s.glance)?[['implementation','Implementation']]:[]).concat(s.res&&s.res.length?[['resources','Additional resources']]:[]).map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div>
-  ${canCopy?`<div class="actions"><button class="btn" id="copy">Copy as text</button>${tab==='background'?`<a class="btn dl" href="onepagers/${s.abbr.toLowerCase()}.pdf" download="${esc(s.name)} school choice one-pager.pdf">Download one-pager (PDF)</a>`:''}<span class="note" id="copied"></span></div>`:''}
+  ${canCopy?`<div class="actions"><button class="btn" id="copy">Copy as text</button>${tab==='background'?`<a class="btn dl" href="onepagers/${s.abbr.toLowerCase()}.pdf" target="_blank" rel="noopener" data-name="${esc(s.name)} school choice one-pager.pdf">One-pager (PDF)</a>`:''}<span class="note" id="copied"></span></div>`:''}
   ${body}`;
 }
 
@@ -993,19 +993,7 @@ function bindState(s,tab){
   app.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>go(s.abbr.toLowerCase(),e.dataset.tab));
   const dl=app.querySelector('a.dl');
   if(dl)dl.onclick=async ev=>{
-    if(!window.claude||!claude.use){
-      ev.preventDefault();
-      const m2=$('#copied');
-      try{
-        const r=await fetch(dl.getAttribute('href'));
-        const b=new Uint8Array(await r.arrayBuffer());
-        if(!r.ok||String.fromCharCode(b[0],b[1],b[2],b[3])!=='%PDF'){m2.textContent='One-pager PDF not found. Upload the onepagers folder next to index.html.';return}
-        const u=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));
-        const a=document.createElement('a');a.href=u;a.download=dl.getAttribute('download')||'one-pager.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-        m2.textContent='';
-      }catch(e){window.open(dl.getAttribute('href'),'_blank')}
-      return;
-    }
+    if(!window.claude||!claude.use)return;
     ev.preventDefault();ev.stopPropagation();
     const msg=$('#copied');let stage='start';
     try{
@@ -1018,7 +1006,7 @@ function bindState(s,tab){
       else{const r=await fetch(dl.getAttribute('href'));if(!r.ok)throw new Error('missing');bytes=new Uint8Array(await r.arrayBuffer())}
       if(String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3])!=='%PDF')throw new Error('not a pdf');
       stage='save';
-      await d.save({filename:dl.getAttribute('download')||'one-pager.pdf',data:new Blob([bytes],{type:'application/pdf'})});
+      await d.save({filename:dl.dataset.name||'one-pager.pdf',data:new Blob([bytes],{type:'application/pdf'})});
       msg.textContent='Saved.';
     }catch(e){if(e&&e.code==='dismissed'){msg.textContent='';return}msg.textContent='Could not save the file ('+stage+': '+((e&&(e.code||e.message))||'error')+').'}
   };
