@@ -47,6 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .footer b{font:700 20px var(--f-head);color:#4EA5C0}
 .footer span{font-size:13px;color:#B4BDD3}
 /* labels */
+.btn.dl{text-decoration:none;display:inline-flex;align-items:center}
 .chip{display:inline-flex;align-items:center;border-radius:0;padding:3px 10px;font:500 12px var(--f-body);letter-spacing:.2px;white-space:normal}
 .cat-universal{--c:var(--c-univ)}
 .cat-capped{--c:var(--c-capped)}
@@ -505,6 +506,12 @@ const NOW=new Date(),T0=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate())
 const dayDiff=t=>Math.round((pd(t)-T0)/864e5);
 function sessionLine(s){const x=s.sess;if(!x||!x.start)return 'Session dates are not listed for this jurisdiction.';const a=dayDiff(x.start);let t=a>0?`Convenes ${fd(x.start)} (in ${a} days)`:`Convened ${fd(x.start)} and is in session`;if(x.end&&x.end!==x.start)t+=`, scheduled to adjourn ${fd(x.end)}`;return t+'.'}
 const OE_M=[['Statewide cross-district enrollment',60],['Statewide within-district enrollment',15],['Public schools free to all students',10],['Public schools open to all students',5],['Transparent state reporting',4],['Transparent district reporting',4],['External appeals process',2]];
+const oeScore=s=>s.oe?s.oe.m.reduce((a,b)=>a+(b||0),0):null;
+let _oer=null;
+const oeOrd=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
+const oeRankInfo=s=>{if(!s.oe)return null;if(!_oer){const L=DATA.filter(x=>x.oe).map(x=>oeScore(x));_oer={n:L.length,L}}
+ const sc=oeScore(s);return {sc,n:_oer.n,rk:1+_oer.L.filter(v=>v>sc).length,tied:_oer.L.filter(v=>v===sc).length>1}};
+const oeRankLine=s=>{const r=oeRankInfo(s);if(!r)return '';return `${s.name} ranks ${r.tied?'tied for ':''}${oeOrd(r.rk)} of ${r.n} states nationally on open enrollment, with ${r.sc} of 100 points (${esc(SRC4)}).`};
 const oeGaps=s=>s.oe?OE_M.filter((m,i)=>s.oe.m[i]!=null&&s.oe.m[i]<m[1]).map(m=>m[0].toLowerCase()):[];
 const oeActions=s=>{if(!s.oe)return [];const m=s.oe.m,o=[];
  if(m[0]!=null&&m[0]<60)o.push(m[0]>0?'Make transfers between districts mandatory for every district, instead of voluntary or limited':'Require every district to accept students from other districts whenever it has space');
@@ -516,7 +523,7 @@ const oeActions=s=>{if(!s.oe)return [];const m=s.oe.m,o=[];
  if(m[6]!=null&&m[6]<2)o.push(m[6]===0?'Require districts to give rejected applicants a written reason and let them appeal to the state or another outside body':'Let rejected applicants appeal to the state or another outside body, and require written reasons for rejections');
  return o};
 const oeLine=s=>s.oe?(oeActions(s).length?`Open enrollment (public school choice), what would improve it: ${oeActions(s).map(x=>x.charAt(0).toLowerCase()+x.slice(1)).join('; ')}.`:'Open enrollment (public school choice): the state earns full points on every best practice measured.'):'Open enrollment was not assessed for this jurisdiction.';
-const oeHTML=s=>s.oe?(oeActions(s).length?`<p>What would improve open enrollment (public school choice):</p><ul class="oeul">${oeActions(s).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(oeLine(s))}</p>`):`<p>${esc(oeLine(s))}</p>`;
+const oeHTML=s=>s.oe?`<p class="oerank"><b>${oeRankLine(s)}</b></p>`+(oeActions(s).length?`<p>What would improve open enrollment (public school choice):</p><ul class="oeul">${oeActions(s).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(oeLine(s))}</p>`):`<p>${esc(oeLine(s))}</p>`;
 /* program application and renewal milestones (supplied by the team) */
 const TNU='https://www.tn.gov/education/news/2026/11/19/tdoe-releases-education-freedom-scholarship-application-dates-.html',WYU='https://edu.wyoming.gov/parents/education-savings-accounts/';
 const MILES={
@@ -680,6 +687,48 @@ function onePager(s){
   ${LOCKUP}
   <div class="foot">Sources: ${SRC}; ${SRC3}; ${SRC4}; ${SRC5}; ${SRC6}. Enrollment: public (Fall 2024), private (NCES, 2021), home school (2026). Program data year: ${esc(s.srcYear||'n/a')}. Figures are estimates.</div>
   </article>`;
+}
+
+/* ---------- PRINT ONE-PAGER (rendered to PDF at build time, not shown in the app) ---------- */
+function printOnePager(s,v){
+  const d=s.d;
+  const kp=d.hasProg?[[C(s.part),'students using choice'],[P(d.share),'of K-12 students participate'],[P(d.statute,0),'eligible by statute'],[P(d.trueAcc),'served at full capacity'],[USD(s.cost),'choice spending'],[P(d.budgetPct),'of the K-12 budget']]:[[C(s.total),'K-12 students'],[C(d.noChoice),'students with no choice option'],['0%','eligible by statute'],[s.ftcs,'federal tax credit status']];
+  const band=(h,b,c)=>`<section class="band ${c||''}"><h3>${esc(h)}</h3>${b}</section>`;
+  const card=(h,b,c)=>`<div class="card ${c}"><h4>${esc(h)}</h4>${b}</div>`;
+  const stands=takeaways(s).slice(0,-1);
+  const progs=s.programs.slice(0,8).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.type||'n/a')}</td><td>${esc(progElig(p))}</td><td class="r">${p.part!=null?N(p.part):'n/a'}</td><td class="r">${p.cap?USD(p.cap):(p.capS?N(p.capS)+' students':'none')}</td></tr>`).join('');
+  const imps=impItems(s);
+  const x=s.sess||{};
+  const ses=x.start?`Convenes <b>${esc(fd(x.start))}</b>${x.end&&x.end!==x.start?`, adjourns <b>${esc(fd(x.end))}</b>`:''}.${x.prefile?` Prefiling begins ${esc(fd(x.prefile))}.`:''}`:'Session dates are not listed for this jurisdiction.';
+  const ups=updOf(s),lg=s.legal||[];
+  const r=oeRankInfo(s);
+  const acts=s.oe?oeActions(s).slice(0,3):[];
+  const oeBand=`<section class="band oe"><h3>Open enrollment (public school choice)</h3><div class="oeflex">${r?`<div class="rank"><b>${esc(oeOrd(r.rk))}</b><span>${r.tied?'tied, ':''}of ${r.n} states</span><small>${r.sc} of 100 points</small></div>`:''}<div class="oetxt">${r?`<p><b>${esc(oeRankLine(s))}</b></p>`:''}${s.oe?(acts.length?`<p>What would improve open enrollment:</p><ul>${acts.map(y=>`<li>${esc(y)}</li>`).join('')}</ul>`:`<p>${esc(oeLine(s))}</p>`):`<p>${esc(oeLine(s))}</p>`}</div></div></section>`;
+  const oe1=!v&&(ups.length||lg.length);
+  const tl=[x.prefile?['Prefiling begins',x.prefile]:null,x.start?['Convenes',x.start]:null,x.end&&x.end!==x.start?['Adjourns',x.end]:null].filter(Boolean);
+  const tlHTML=tl.length?`<div class="tl"><h3>2027 session</h3><div class="tlrow">${tl.map(m=>`<div class="tm"><i></i><b>${esc(fd(m[1]))}</b><span>${esc(m[0])}</span></div>`).join('')}</div></div>`:'';
+  const fc={'Opted In':['Opted in','ok'],'Declined':['Declined','no'],'Intent':['Intends to opt in','mid'],'Undecided':['Not yet opted in','mid']}[s.ftcs]||[s.ftcs||'n/a','mid'];
+  const ftcsBand=`<section class="band ftcs"><div class="badge ${fc[1]}"><small>Federal tax credit scholarship</small><b>${esc(fc[0])}</b></div><p>${esc(ftcsLine(s))}</p></section>`;
+  const mx=s.ps?Math.max(...s.ps.top.map(c=>c[1])):1;
+  const psBand=s.ps?`<section class="band ps"><h3>Private schools</h3><div class="psflex"><div class="psn"><div><b>${esc(N(s.ps.schools))}</b><span>private schools</span></div><div><b>${esc(C(s.ps.students))}</b><span>students enrolled</span></div></div><div class="psb">${s.ps.top.map(c=>`<div class="pb"><span>${esc(c[0])}</span><i style="width:${Math.max(6,Math.round(c[1]/mx*100))}%"></i><em>${esc(N(c[1]))}</em></div>`).join('')}<small>Cities with the most private schools</small></div></div></section>`:'';
+  const p1=`<div class="pg1"><header><div><div class="eb">school choice in</div><h1>${esc(s.name)}</h1><p>${esc(headline(s))}</p></div><span class="catchip">${esc(d.cat.short)}</span></header>
+  ${tlHTML}
+  <div class="kps">${kp.map(k=>`<div><b>${esc(k[0])}</b><small>${esc(k[1])}</small></div>`).join('')}</div>
+  <section class="band imp"><h3>Room for improvement</h3><ol class="implist">${imps.map(y=>`<li><i></i><span>${esc(y)}</span></li>`).join('')}</ol><p class="why">${esc(whyLine(s))}</p></section>
+  ${ftcsBand}
+  ${psBand}
+  ${band(`Where ${s.name} stands`,`<ul class="wide">${stands.map(y=>`<li>${y}</li>`).join('')}</ul>`)}
+  ${s.programs.length?band('Programs',`<table><thead><tr><th>Program</th><th>Type</th><th>Who is eligible</th><th class="r">Students</th><th class="r">Cap</th></tr></thead><tbody>${progs}</tbody></table>${s.plat?`<p class="note">Platform and administrator: ${esc(s.plat)}</p>`:''}`):''}
+  ${oe1?oeBand:''}</div>`;
+  const polls=`<section class="band"><h3>What families say</h3><div class="pollrow">${pollItems(s,3).map(p=>`<div class="pc"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div><p class="note">${esc(pollSrc(s))}</p></section>`;
+  const ga=s.leads?s.leads.ga.map(n=>{const c=GA_CONTACT[n]||{};return `<div><b>${esc(n)}</b> <em>Government Affairs Director</em>${c.email?` · ${esc(c.email)}`:''}${c.phone?` · ${esc(c.phone)}`:''}</div>`}).join(''):'';
+  const p2=`<div class="pg2"><header class="slim"><div><div class="eb">school choice in</div><h1>${esc(s.name)}</h1></div><span class="eb">continued</span></header>
+  ${oe1?'':oeBand}
+  ${ups.map(u=>`<section class="band dev"><h3>Recent development</h3><p class="dt"><b>${esc(u.t)}.</b> ${esc(u.p)}</p><ul class="two">${u.b.map(y=>`<li>${esc(y)}</li>`).join('')}</ul>${u.more?`<p>${esc(u.more)}</p>`:''}<p class="note">Source: ${esc(u.src)}.</p></section>`).join('')}
+  ${lg.length?band('Legal status',`<ul class="wide">${lg.map(c=>`<li><b>${esc(c[0])}</b> (${esc(c[2])}, ${esc(c[3])}). ${esc(c[4])}</li>`).join('')}</ul>`):''}
+  ${polls}
+  <footer><div class="ct">${s.leads?`<h3>Contact us</h3>${ga}<div class="pl"><b>Policy Lead</b> ${esc(s.leads.policy.join(', '))}</div>`:''}</div><div class="lk">${LOCKUP}<p>Sources: ${esc(SRC)}; ${esc(SRC3)}; ${esc(SRC4)}; ${esc(SRC5)}. Program data year ${esc(s.srcYear||'n/a')}. Figures are estimates.</p></div></footer></div>`;
+  return `<div class="op">${p1}${p2}</div>`;
 }
 
 /* ---------- SLIDES ---------- */
@@ -853,7 +902,7 @@ function browse(){
 }
 
 /* ---------- STATE PAGE ---------- */
-const TABS=[['onepager','One-pager'],['slides','Slideshow'],['infographic','Infographic'],['background','Background doc']];
+const TABS=[['background','Background doc'],['slides','Slideshow'],['infographic','Infographic']];
 function resDoc(s){return `<article class="doc" id="doc-bg">${banner(s,'Additional resources','resources for')}<div class="reslist">${s.res.map(r=>`<div class="res"><span class="chip">${esc(r.kind)}</span><h3>${esc(r.t)}</h3><p class="lg-meta">${esc(r.by)}</p><a class="btn resbtn" href="${esc(r.u)}" target="_blank" rel="noopener">Watch on YouTube</a></div>`).join('')}</div>${LOCKUP}</article>`}
 
 /* ---------- IMPLEMENTATION (YESF program sheets) ---------- */
@@ -898,27 +947,27 @@ function implDoc(s){
 function statePage(s,tab){
   const i=DATA.indexOf(s),prev=DATA[(i+DATA.length-1)%DATA.length],next=DATA[(i+1)%DATA.length];
   let body='';
-  if(tab==='onepager')body=onePager(s);else if(tab==='slides')body=deckHTML(s);else if(tab==='infographic')body=infographic(s);else if(tab==='resources'&&s.res)body=resDoc(s);else if(tab==='implementation'&&(s.impl||s.glance))body=implDoc(s);else body=bgDoc(s);
-  const canCopy=tab==='onepager'||tab==='background'||tab==='infographic';
+  if(tab==='slides')body=deckHTML(s);else if(tab==='infographic')body=infographic(s);else if(tab==='resources'&&s.res)body=resDoc(s);else if(tab==='implementation'&&(s.impl||s.glance))body=implDoc(s);else body=bgDoc(s);
+  const canCopy=tab==='background'||tab==='infographic';
   return `<div class="shead"><h1>${esc(s.name)}</h1>${catChip(s)}<span class="sp"></span><button class="btn" data-go="${prev.abbr.toLowerCase()}">← ${esc(prev.abbr)}</button><button class="btn" data-go="${next.abbr.toLowerCase()}">${esc(next.abbr)} →</button></div>
   <div class="tabs" role="tablist">${TABS.concat((s.impl||s.glance)?[['implementation','Implementation']]:[]).concat(s.res&&s.res.length?[['resources','Additional resources']]:[]).map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div>
-  ${canCopy?`<div class="actions"><button class="btn" id="copy">Copy as text</button><span class="note" id="copied"></span></div>`:''}
+  ${canCopy?`<div class="actions"><button class="btn" id="copy">Copy as text</button>${tab==='background'?`<a class="btn dl" href="onepagers/${s.abbr.toLowerCase()}.pdf" download="${esc(s.name)} school choice one-pager.pdf">Download one-pager (PDF)</a>`:''}<span class="note" id="copied"></span></div>`:''}
   ${body}`;
 }
 
 /* ---------- router ---------- */
 const app=$('#app'),jump=$('#jump');
 jump.innerHTML='<option value="">Jump to a state…</option>'+DATA.map(s=>`<option value="${s.abbr.toLowerCase()}">${esc(s.name)}</option>`).join('');
-let cur={st:null,tab:'onepager'};
+let cur={st:null,tab:'background'};
 let tblOpen=false;
 function parseHash(){
   const h=location.hash.replace('#','').toLowerCase();
   const m=h.match(/^([a-z]{2})(?:-(onepager|slides|infographic|background|resources|implementation))?$/);
-  if(m&&BY[m[1]])return {st:m[1],tab:m[2]||'onepager'};
+  if(m&&BY[m[1]])return {st:m[1],tab:(m[2]&&m[2]!=='onepager')?m[2]:'background'};
   if(h==='types'||h==='defense'||h==='tools')return {st:null,tab:null,page:h};
   return {st:null,tab:null};
 }
-function go(st,tab){location.hash=st?(st+(tab&&tab!=='onepager'?'-'+tab:'')):'browse'}
+function go(st,tab){location.hash=st?(st+(tab&&tab!=='background'&&tab!=='onepager'?'-'+tab:'')):'browse'}
 function render(){
   const p=parseHash();
   if(p.st!==cur.st)slideIdx=0;
@@ -941,9 +990,23 @@ function bindBrowse(){
 function bindState(s,tab){
   app.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go,tab));
   app.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>go(s.abbr.toLowerCase(),e.dataset.tab));
+  const dl=app.querySelector('a.dl');
+  if(dl)dl.onclick=async ev=>{
+    if(!window.claude||!claude.use)return;
+    ev.preventDefault();
+    const msg=$('#copied');
+    try{
+      const d=await claude.use('downloads');
+      if(!d){window.open(dl.href,'_blank');return}
+      const r=await fetch(dl.getAttribute('href'));if(!r.ok)throw new Error('missing');
+      const blob=await r.blob();
+      await d.save({filename:dl.getAttribute('download')||'one-pager.pdf',data:blob});
+      msg.textContent='Saved.';
+    }catch(e){msg.textContent=(e&&e.code==='dismissed')?'':'Could not save the file. Try again.'}
+  };
   const cp=$('#copy');
   if(cp)cp.onclick=async()=>{
-    const el=$(tab==='onepager'?'#doc-op':tab==='infographic'?'#doc-ig':'#doc-bg');const text=el.innerText;
+    const el=$(tab==='infographic'?'#doc-ig':'#doc-bg');const text=el.innerText;
     const msg=$('#copied');
     try{await navigator.clipboard.writeText(text);msg.textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);msg.textContent='Text selected. Press Ctrl/Cmd+C to copy.'}
   };
@@ -966,7 +1029,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){e.preventDefault();window._deckSet(slideIdx-1)}
 });
 $('#home').onclick=()=>go(null);
-jump.onchange=()=>{if(jump.value)go(jump.value,cur.tab&&cur.st?cur.tab:'onepager')};
+jump.onchange=()=>{if(jump.value)go(jump.value,cur.tab&&cur.st?cur.tab:'background')};
 addEventListener('hashchange',render);
 render();
 </script>
