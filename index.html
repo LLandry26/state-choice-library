@@ -2,6 +2,113 @@
 <meta charset="utf-8">
 <title>State Choice Library</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<style>.opx .op *{box-sizing:border-box}
+.opx .op{font-family:'Nimbus Sans','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:var(--fs,9.6pt);color:#1F2944;line-height:1.35}
+.opx .pg2{break-before:page}
+.opx .op header{background:#4EA5C0;color:#fff;padding:.18in .24in;display:flex;justify-content:space-between;align-items:flex-end;gap:.2in;border-radius:0 0 .18in 0}
+.opx .op .eb{font-size:.95em;letter-spacing:.04em}
+.opx .op h1{font-weight:300;font-size:2.7em;line-height:1;margin:.04in 0 .05in}
+.opx .op header p{margin:0;font-size:1.12em;max-width:5.4in}
+.opx .catchip{border:1px solid #fff;border-radius:1em;padding:.15em .8em;font-size:.95em;white-space:nowrap}
+.opx .op header.slim{padding:.1in .24in;align-items:center;border-radius:0 0 .14in 0}
+.opx .op header.slim h1{font-size:1.7em;margin:.01in 0 0}
+.opx .kps{display:flex;margin:.14in 0 .12in}
+.opx .kps div{flex:1;text-align:center;padding:.06in .04in;border-right:1.5px dotted #BFCBD0}
+.opx .kps div:last-child{border-right:0}
+.opx .kps b{display:block;font-weight:300;font-size:2em;color:#3989A2;line-height:1.1}
+.opx .kps small{font-size:.82em;color:#5b6573;display:block;line-height:1.2}
+.opx .band{margin:0 0 .13in;break-inside:avoid}
+.opx h3{font-weight:700;font-size:1.15em;color:#3989A2;margin:0 0 .05in}
+.opx p{margin:0 0 .05in}
+.opx ul{margin:0;padding-left:.18in}
+.opx li{margin-bottom:.04in}
+.opx ul.wide{padding-left:.18in}
+.opx ul.two{column-count:2;column-gap:.3in}
+.opx ul.two li{break-inside:avoid}
+.opx .band.imp{background:rgba(78,165,192,.14);border-radius:.14in;padding:.12in .16in}
+.opx .impgrid{display:flex;gap:.14in;margin-bottom:.06in}
+.opx .ib{flex:1;display:flex;gap:.08in;background:#fff;border-radius:.1in;padding:.08in .1in;align-items:flex-start;font-size:1.02em}
+.opx .ib i{flex:0 0 1.5em;height:1.5em;border-radius:50%;background:#4EA5C0;color:#fff;font-style:normal;font-weight:700;text-align:center;line-height:1.5em;font-size:.95em}
+.opx .band.imp .why{font-size:.92em;color:#3d4757;margin:.03in 0 0}
+.opx .cards{display:flex;gap:.14in;margin:0 0 .13in}
+.opx .card{flex:1;border-radius:.12in;padding:.1in .13in;border:1px solid #D5DDE1;border-top-width:4px;break-inside:avoid}
+.opx .card h4{margin:0 0 .04in;font-size:1.05em;font-weight:700}
+.opx .card p{margin:0;font-size:.95em}
+.opx .c-blue{border-top-color:#4EA5C0}
+.opx .c-blue h4{color:#3989A2}
+.opx .c-gold{border-top-color:#C5A02D}
+.opx .c-gold h4{color:#9a7b1d}
+.opx .c-coral{border-top-color:#DA5932}
+.opx .c-coral h4{color:#DA5932}
+.opx table{width:100%;border-collapse:collapse;font-size:.92em}
+.opx th{text-align:left;font-weight:600;color:#5b6573;border-bottom:1px solid #BFCBD0;padding:.03in .04in}
+.opx td{padding:.035in .04in;border-bottom:1px dotted #D5DDE1;vertical-align:top}
+.opx .r{text-align:right}
+.opx .note{font-size:.82em;color:#6b7482}
+.opx .oeflex{display:flex;gap:.2in;align-items:flex-start}
+.opx .rank{flex:0 0 1.35in;background:#4EA5C0;color:#fff;border-radius:.14in;text-align:center;padding:.12in .06in}
+.opx .rank b{display:block;font-weight:300;font-size:2.5em;line-height:1}
+.opx .rank span{display:block;font-size:.95em}
+.opx .rank small{display:block;font-size:.8em;opacity:.95;margin-top:.03in}
+.opx .oetxt{flex:1}
+.opx .band.dev{border-left:4px solid #C5A02D;padding-left:.14in}
+.opx .band.dev h3{color:#9a7b1d}
+.opx .dt{font-size:1.02em}
+.opx .pollrow{display:flex;gap:.14in;margin-bottom:.05in}
+.opx .pc{flex:1;background:rgba(155,182,85,.16);border-radius:.12in;padding:.1in .12in}
+.opx .pc b{display:block;font-weight:300;font-size:2em;color:#5d7a2a;line-height:1.1}
+.opx .pc span{font-size:.9em;display:block}
+.opx footer{display:flex;justify-content:space-between;align-items:flex-end;gap:.2in;border-top:1.5px dotted #BFCBD0;margin-top:.14in;padding-top:.08in}
+.opx footer h3{margin-bottom:.02in}
+.opx .ct div{font-size:.92em}
+.opx .ct em{font-style:italic;color:#3989A2}
+.opx .lk{text-align:right;flex:0 0 3.9in}
+.opx .lk p{font-size:.72em;color:#6b7482;margin:.04in 0 0}
+.opx .lockup{display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-end;align-items:baseline;gap:6px;font-size:1.35em}
+.opx .lockup .l1{color:#4EA5C0}
+.opx .lockup i{width:1px;height:1em;background:#1F2944;align-self:center}
+.opx .lockup .l2{color:#B0B0B0}
+.opx .lockup .l3{color:#2F4A2B;font-family:Georgia,serif;margin-left:-2px}
+.opx .op header.slim + .band,.opx .op header.slim + .band.dev{margin-top:.18in}
+.opx .band.dev ul.two{margin-bottom:.06in}
+.opx .tl{margin:.12in 0 0;padding:.08in .16in .06in;border:1px solid #D5DDE1;border-radius:.12in}
+.opx .tl h3{color:#DA5932;margin:0 0 .04in;font-size:1.05em}
+.opx .tlrow{display:flex;position:relative;justify-content:space-between}
+.opx .tlrow:before{content:'';position:absolute;left:.1in;right:.1in;top:.065in;border-top:2px solid #DA5932;opacity:.45}
+.opx .tm{position:relative;flex:1;text-align:center}
+.opx .tm i{display:block;width:.14in;height:.14in;border-radius:50%;background:#DA5932;margin:0 auto .04in;position:relative}
+.opx .tm b{display:block;font-size:1.05em}
+.opx .tm span{font-size:.85em;color:#5b6573}
+.opx ol.implist{list-style:none;margin:0 0 .05in;padding:0;counter-reset:n}
+.opx ol.implist li{counter-increment:n;display:flex;gap:.1in;align-items:flex-start;background:#fff;border-radius:.1in;padding:.07in .1in;margin-bottom:.06in}
+.opx ol.implist li i:before{content:counter(n)}
+.opx ol.implist li i{flex:0 0 1.6em;height:1.6em;border-radius:50%;background:#4EA5C0;color:#fff;font-style:normal;font-weight:700;text-align:center;line-height:1.6em}
+.opx .band.ftcs{display:flex;gap:.16in;align-items:center;border-left:4px solid #4EA5C0;background:rgba(78,165,192,.08);border-radius:0 .12in .12in 0;padding:.09in .14in}
+.opx .band.ftcs p{margin:0;flex:1}
+.opx .badge{flex:0 0 1.7in;text-align:center;border-radius:.12in;padding:.08in .06in;color:#fff}
+.opx .badge small{display:block;font-size:.72em;opacity:.95;line-height:1.15}
+.opx .badge b{display:block;font-size:1.25em;font-weight:700;margin-top:.02in}
+.opx .badge.ok{background:#7F9741}
+.opx .badge.no{background:#DA5932}
+.opx .badge.mid{background:#C5A02D}
+.opx .psflex{display:flex;gap:.2in;align-items:center}
+.opx .psn{flex:0 0 2.3in;display:flex;gap:.14in}
+.opx .psn div{flex:1;text-align:center;background:rgba(197,160,45,.15);border-radius:.12in;padding:.09in .04in}
+.opx .psn b{display:block;font-weight:300;font-size:1.9em;color:#9a7b1d;line-height:1.1}
+.opx .psn span{font-size:.85em}
+.opx .psb{flex:1}
+.opx .psb small{font-size:.78em;color:#6b7482}
+.opx .pb{display:flex;align-items:center;gap:.08in;margin-bottom:.025in;font-size:.9em}
+.opx .pb span{flex:0 0 1.15in}
+.opx .pb i{display:block;height:.1in;background:#C5A02D;border-radius:.05in}
+.opx .pb em{font-style:normal;color:#5b6573}
+.opx .band.ps h3{color:#9a7b1d}
+.opx{overflow-x:auto;padding:4px 0 8px}
+.opx .op{color:#1F2944;line-height:1.35}
+.opx .pg1,.opx .pg2{width:8.5in;margin:0 auto 18px;padding:.4in .45in;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.22);min-height:11in}
+.opx .lockup{margin-top:0}
+.opx .note{margin-left:0}
+</style>
 <style>
 /* Brand: yes. every kid. Helvetica Neue Light, square corners, flat color, navy and teal-blue with coral actions. Layout: tool shell, browse (map + table) and four state formats. */
 :root{
@@ -902,7 +1009,8 @@ function browse(){
 }
 
 /* ---------- STATE PAGE ---------- */
-const TABS=[['background','Background doc'],['slides','Slideshow'],['infographic','Infographic']];
+const TABS=[['background','Background doc'],['onepager','One-pager'],['slides','Slideshow'],['infographic','Infographic']];
+const OPFIT={"ak":[0,10.6],"al":[1,9.4],"ar":[1,9.8],"az":[1,8.6],"ca":[0,10.6],"co":[0,10.6],"ct":[0,10.6],"dc":[0,10.6],"de":[0,10.6],"fl":[1,10.2],"ga":[0,9.4],"hi":[0,10.6],"ia":[0,10.6],"id":[1,10.2],"il":[0,10.6],"in":[0,10.2],"ks":[0,10.6],"ky":[0,10.6],"la":[0,8.6],"ma":[0,10.6],"md":[0,10.6],"me":[0,10.6],"mi":[0,10.6],"mn":[0,10.6],"mo":[1,10.6],"ms":[0,9.8],"mt":[1,9.8],"nc":[0,9.8],"nd":[0,10.6],"ne":[0,10.6],"nh":[0,10.2],"nj":[0,10.6],"nm":[1,10.6],"nv":[0,10.6],"ny":[0,10.6],"oh":[1,9.0],"ok":[0,9.4],"or":[0,10.6],"pa":[0,10.6],"ri":[0,10.6],"sc":[0,9.0],"sd":[0,10.6],"tn":[1,9.8],"tx":[1,10.2],"ut":[1,9.8],"va":[0,10.6],"vt":[0,10.6],"wa":[0,10.6],"wi":[0,9.8],"wv":[1,10.6],"wy":[1,10.2]};
 function resDoc(s){return `<article class="doc" id="doc-bg">${banner(s,'Additional resources','resources for')}<div class="reslist">${s.res.map(r=>`<div class="res"><span class="chip">${esc(r.kind)}</span><h3>${esc(r.t)}</h3><p class="lg-meta">${esc(r.by)}</p><a class="btn resbtn" href="${esc(r.u)}" target="_blank" rel="noopener">Watch on YouTube</a></div>`).join('')}</div>${LOCKUP}</article>`}
 
 /* ---------- IMPLEMENTATION (YESF program sheets) ---------- */
@@ -947,11 +1055,11 @@ function implDoc(s){
 function statePage(s,tab){
   const i=DATA.indexOf(s),prev=DATA[(i+DATA.length-1)%DATA.length],next=DATA[(i+1)%DATA.length];
   let body='';
-  if(tab==='slides')body=deckHTML(s);else if(tab==='infographic')body=infographic(s);else if(tab==='resources'&&s.res)body=resDoc(s);else if(tab==='implementation'&&(s.impl||s.glance))body=implDoc(s);else body=bgDoc(s);
+  if(tab==='onepager'){const f=OPFIT[s.abbr.toLowerCase()]||[0,9.4];body=`<div class="opx" style="--fs:${f[1]}pt">${printOnePager(s,f[0])}</div>`}else if(tab==='slides')body=deckHTML(s);else if(tab==='infographic')body=infographic(s);else if(tab==='resources'&&s.res)body=resDoc(s);else if(tab==='implementation'&&(s.impl||s.glance))body=implDoc(s);else body=bgDoc(s);
   const canCopy=tab==='background'||tab==='infographic';
   return `<div class="shead"><h1>${esc(s.name)}</h1>${catChip(s)}<span class="sp"></span><button class="btn" data-go="${prev.abbr.toLowerCase()}">← ${esc(prev.abbr)}</button><button class="btn" data-go="${next.abbr.toLowerCase()}">${esc(next.abbr)} →</button></div>
   <div class="tabs" role="tablist">${TABS.concat((s.impl||s.glance)?[['implementation','Implementation']]:[]).concat(s.res&&s.res.length?[['resources','Additional resources']]:[]).map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div>
-  ${canCopy?`<div class="actions"><button class="btn" id="copy">Copy as text</button>${tab==='background'?`<a class="btn dl" href="onepagers/${s.abbr.toLowerCase()}.pdf" target="_blank" rel="noopener" data-name="${esc(s.name)} school choice one-pager.pdf">One-pager (PDF)</a>`:''}<span class="note" id="copied"></span></div>`:''}
+  ${(canCopy||tab==='onepager')?`<div class="actions">${canCopy?'<button class="btn" id="copy">Copy as text</button>':''}${(tab==='background'||tab==='onepager')?`<a class="btn dl" href="onepagers/${s.abbr.toLowerCase()}.pdf" target="_blank" rel="noopener" data-name="${esc(s.name)} school choice one-pager.pdf">${tab==='onepager'?'Open as PDF':'One-pager (PDF)'}</a>`:''}<span class="note" id="copied"></span></div>`:''}
   ${body}`;
 }
 
@@ -963,11 +1071,11 @@ let tblOpen=false;
 function parseHash(){
   const h=location.hash.replace('#','').toLowerCase();
   const m=h.match(/^([a-z]{2})(?:-(onepager|slides|infographic|background|resources|implementation))?$/);
-  if(m&&BY[m[1]])return {st:m[1],tab:(m[2]&&m[2]!=='onepager')?m[2]:'background'};
+  if(m&&BY[m[1]])return {st:m[1],tab:m[2]||'background'};
   if(h==='types'||h==='defense'||h==='tools')return {st:null,tab:null,page:h};
   return {st:null,tab:null};
 }
-function go(st,tab){location.hash=st?(st+(tab&&tab!=='background'&&tab!=='onepager'?'-'+tab:'')):'browse'}
+function go(st,tab){location.hash=st?(st+(tab&&tab!=='background'?'-'+tab:'')):'browse'}
 function render(){
   const p=parseHash();
   if(p.st!==cur.st)slideIdx=0;
@@ -1025,6 +1133,7 @@ function bindState(s,tab){
     const msg=$('#copied');
     try{await navigator.clipboard.writeText(text);msg.textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);msg.textContent='Text selected. Press Ctrl/Cmd+C to copy.'}
   };
+  if(tab==='onepager'){const o=app.querySelector('.opx .op');if(o){const fit=()=>{const w=app.querySelector('.opx').clientWidth;o.style.zoom=Math.min(1,Math.max(.3,(w-6)/816))};fit();window._opfit=fit;window.onresize=()=>window._opfit&&window._opfit()}}
   if(tab==='slides')bindDeck(s);
 }
 function bindDeck(s){
