@@ -993,19 +993,34 @@ function bindState(s,tab){
   app.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>go(s.abbr.toLowerCase(),e.dataset.tab));
   const dl=app.querySelector('a.dl');
   if(dl)dl.onclick=async ev=>{
-    if(!window.claude||!claude.use)return;
-    ev.preventDefault();
-    const msg=$('#copied');
+    if(!window.claude||!claude.use){
+      ev.preventDefault();
+      const m2=$('#copied');
+      try{
+        const r=await fetch(dl.getAttribute('href'));
+        const b=new Uint8Array(await r.arrayBuffer());
+        if(!r.ok||String.fromCharCode(b[0],b[1],b[2],b[3])!=='%PDF'){m2.textContent='One-pager PDF not found. Upload the onepagers folder next to index.html.';return}
+        const u=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));
+        const a=document.createElement('a');a.href=u;a.download=dl.getAttribute('download')||'one-pager.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+        m2.textContent='';
+      }catch(e){window.open(dl.getAttribute('href'),'_blank')}
+      return;
+    }
+    ev.preventDefault();ev.stopPropagation();
+    const msg=$('#copied');let stage='start';
     try{
+      stage='capability';
       const d=await claude.use('downloads');
-      if(!d){msg.textContent='Downloads are not available in this view.';return}
+      if(!d){msg.textContent='Downloads are not available in this view. Open the Claude page while signed in, or use the GitHub copy.';return}
+      stage='file';
       let bytes;
       if(PDFS&&PDFS[s.abbr.toLowerCase()]){const bin=atob(PDFS[s.abbr.toLowerCase()]);bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)}
       else{const r=await fetch(dl.getAttribute('href'));if(!r.ok)throw new Error('missing');bytes=new Uint8Array(await r.arrayBuffer())}
       if(String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3])!=='%PDF')throw new Error('not a pdf');
+      stage='save';
       await d.save({filename:dl.getAttribute('download')||'one-pager.pdf',data:new Blob([bytes],{type:'application/pdf'})});
       msg.textContent='Saved.';
-    }catch(e){msg.textContent=(e&&e.code==='dismissed')?'':'Could not save the file. Try again.'}
+    }catch(e){if(e&&e.code==='dismissed'){msg.textContent='';return}msg.textContent='Could not save the file ('+stage+': '+((e&&(e.code||e.message))||'error')+').'}
   };
   const cp=$('#copy');
   if(cp)cp.onclick=async()=>{
